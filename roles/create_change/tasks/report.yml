@@ -1,0 +1,26 @@
+---
+- name: Normalize report fields
+  ansible.builtin.set_fact:
+    create_change_report:
+      change_record: "{{ change_record }}"
+      change_label: "{{ 'Existing change order' if (existing_change_record | default('') | length > 0) else 'Change order' }}"
+      change_state: "{{ change_state | default('n/a') }}"
+      raised_by: "{{ awx_user_first_name | trim }} {{ awx_user_last_name | trim }}"
+      job_run_url: "{{ job_run_url | default('n/a') }}"
+      start_date: "{{ start_date | default('n/a') }}"
+      end_date: "{{ end_date | default('n/a') }}"
+  changed_when: false
+
+- name: Publish change report stats for workflow inheritance
+  ansible.builtin.set_stats:
+    data: "{{ create_change_report }}"
+  changed_when: false
+
+- name: Show change report
+  ansible.builtin.debug:
+    msg: >-
+      {{ create_change_report.change_label }}: {{ create_change_report.change_record }}
+      | State: {{ create_change_report.change_state }}
+      | Raised by: {{ create_change_report.raised_by }}
+      | AAP job: {{ create_change_report.job_run_url }}
+      | Window: {{ create_change_report.start_date }} → {{ create_change_report.end_date }}

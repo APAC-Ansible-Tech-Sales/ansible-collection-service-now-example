@@ -1,0 +1,173 @@
+---
+argument_specs:
+  main:
+    short_description: Open or reuse a ServiceNow change request.
+    description:
+      - Validates inputs, plans a UTC maintenance window in local time zone policy terms,
+        then either reuses an existing change number or creates a new change request.
+      - When existing_change_record is set, the role looks up that active change and updates it to match the current variables
+        only while it remains New; otherwise it opens a new change request.
+      - If an existing change is in Assess, Authorize, Scheduled, Implement, or Review, the role skips updates and succeeds.
+      - If an existing change is Closed or Canceled, the role fails.
+      - Depends on get_oauth_token, which runs first and sets servicenow_access_token from client credentials.
+      - Requires the CONTROLLER_HOST environment variable (AAP controller base URL used to build job deep-links),
+        normally set with an AAP credential.
+    options:
+      servicenow_instance:
+        type: str
+        required: true
+        description: ServiceNow instance URL.
+      servicenow_client_id:
+        type: str
+        required: true
+        description: OAuth client ID used by the get_oauth_token dependency.
+      servicenow_client_secret:
+        type: str
+        required: true
+        description: OAuth client secret used by the get_oauth_token dependency.
+      awx_job_id:
+        type: str
+        required: true
+        description: Current job ID. Injected by automation controller as awx_job_id.
+      awx_job_launch_type:
+        type: str
+        required: true
+        description: >-
+          How the job was started (manual, relaunch, scheduled, etc.).
+          Injected by automation controller. Relaunch without an existing change number fails.
+      awx_user_first_name:
+        type: str
+        required: true
+        description: >-
+          First name of the controller user who started the job.
+          Injected by automation controller; unavailable for callback/scheduled jobs
+          The user must exist in ServiceNow as a user with the same first.
+      awx_user_last_name:
+        type: str
+        required: true
+        description: >-
+          Last name of the controller user who started the job.
+          Injected by automation controller; unavailable for callback/scheduled jobs
+          The user must exist in ServiceNow as a user with the same last name.
+      existing_change_record:
+        type: str
+        required: false
+        description: Existing CHG number to reuse instead of creating a new record.
+      custom_start_date:
+        type: str
+        required: false
+        description: Optional local start time (Pacific/Auckland), format YYYY-MM-DD HH:MM:SS.
+      custom_end_date:
+        type: str
+        required: false
+        description: Optional local end time (Pacific/Auckland), format YYYY-MM-DD HH:MM:SS.
+      change_window_minutes:
+        type: str
+        required: false
+        description: Duration in minutes used only when custom_end_date is omitted.
+      change_window_start:
+        type: str
+        required: true
+        description: Earliest allowed local time (HH:MM:SS).
+      change_window_end:
+        type: str
+        required: true
+        description: Latest allowed local time (HH:MM:SS).
+      change_window_days:
+        type: str
+        required: true
+        description: Allowed ISO weekdays as space-separated 1-7 values.
+      chg_model:
+        type: str
+        required: true
+        description: ServiceNow change model.
+      assignment_group:
+        type: str
+        required: true
+        description: Assignment group for the change request.
+      business_service:
+        type: str
+        required: true
+        description: Business service linked to the change.
+      cmdb_ci:
+        type: str
+        required: true
+        description: Configuration item linked to the change.
+      priority:
+        type: str
+        required: true
+        description: >-
+          Change priority label for servicenow.itsm (critical, high, moderate, low),
+          not a numeric choice value.
+      risk:
+        type: str
+        required: true
+        description: >-
+          Change risk label for servicenow.itsm (high, moderate, low),
+          not a numeric choice value.
+      impact:
+        type: str
+        required: true
+        description: >-
+          Change impact label for servicenow.itsm (high, medium, low),
+          not a numeric choice value.
+      short_description:
+        type: str
+        required: true
+        description: Change short description.
+      description:
+        type: str
+        required: true
+        description: Change description.
+      justification:
+        type: str
+        required: true
+        description: Change justification.
+      implementation_plan:
+        type: str
+        required: true
+        description: Implementation plan.
+      risk_impact_analysis:
+        type: str
+        required: true
+        description: Risk and impact analysis.
+      test_plan:
+        type: str
+        required: true
+        description: Test plan.
+      backout_plan:
+        type: str
+        required: true
+        description: Backout plan.
+      u_outage_required:
+        type: bool
+        required: true
+        description: Whether an outage is required.
+      u_technical_approval_required:
+        type: bool
+        required: true
+        description: Whether technical approval is required.
+      u_cab_required:
+        type: bool
+        required: true
+        description: Whether CAB approval is required for the change.
+      create_change_local_tz:
+        type: str
+        required: false
+        default: Pacific/Auckland
+        description: Timezone used when interpreting custom_*_date values and validating the change window.
+      create_change_datetime_fmt:
+        type: str
+        required: false
+        default: "%Y-%m-%d %H:%M:%S"
+        description: Datetime format used for ServiceNow start/end fields.
+      create_change_number_pattern:
+        type: str
+        required: false
+        default: '^CHG[0-9]{7}$'
+        description: Regex used to validate existing_change_record when supplied.
+      hide_logs:
+        type: bool
+        required: false
+        default: true
+        description: When true, suppress task logs that may contain tokens or change payloads.

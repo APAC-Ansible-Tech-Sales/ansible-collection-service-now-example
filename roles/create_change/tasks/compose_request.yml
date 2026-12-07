@@ -1,0 +1,20 @@
+---
+- name: Assemble assignee and outage fields
+  ansible.builtin.set_fact:
+    assigned_to: "{{ awx_user_first_name | trim }} {{ awx_user_last_name | trim }}"
+    u_outage_start_date: "{{ start_date if u_outage_required | bool else '' }}"
+    u_outage_end_date: "{{ end_date if u_outage_required | bool else '' }}"
+  changed_when: false
+
+- name: Require a two-part assignee name
+  ansible.builtin.assert:
+    that:
+      - assigned_to is match('^\\S+\\s+\\S+')
+    fail_msg: "Assignee must include both first and last name."
+
+- name: Publish job link stats to the workflow
+  ansible.builtin.set_stats:
+    data:
+      job_run_url: "{{ job_run_url }}"
+      workflow_job_run_url: "{{ workflow_job_run_url }}"
+  changed_when: false

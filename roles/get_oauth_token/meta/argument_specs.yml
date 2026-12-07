@@ -1,0 +1,23 @@
+---
+argument_specs:
+  main:
+    short_description: Get an access token for the ServiceNow instance.
+    description: Get an access token for the ServiceNow instance.
+    options:
+      servicenow_instance:
+        type: str
+        required: true
+        description: The URL of the ServiceNow instance.
+      servicenow_client_id:
+        type: str
+        required: true
+        description: The client ID of the ServiceNow application.
+      servicenow_client_secret:
+        type: str
+        required: true
+        description: The client secret of the ServiceNow application.
+      hide_logs:
+        type: bool
+        required: false
+        default: true
+        description: When true, suppress task logs that may contain secrets.

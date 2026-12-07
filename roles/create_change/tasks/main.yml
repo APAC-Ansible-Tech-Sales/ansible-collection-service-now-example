@@ -1,0 +1,32 @@
+---
+- name: Run preflight checks and select execution path
+  ansible.builtin.import_tasks: preflight.yml
+
+- name: Resolve existing change request
+  when: existing_change_record | default('') | length > 0
+  ansible.builtin.import_tasks: attach_existing.yml
+
+# Always build AAP deep-links so the report has job_run_url even when updates are skipped.
+- name: Build controller deep-links
+  ansible.builtin.import_tasks: controller_links.yml
+
+- name: Plan maintenance window
+  when: not (create_change_skip_update | default(false) | bool)
+  ansible.builtin.import_tasks: plan_window.yml
+
+- name: Compose ServiceNow request payload
+  when: not (create_change_skip_update | default(false) | bool)
+  ansible.builtin.import_tasks: compose_request.yml
+
+- name: Update existing change request
+  when:
+    - existing_change_record | default('') | length > 0
+    - not (create_change_skip_update | default(false) | bool)
+  ansible.builtin.import_tasks: update_existing.yml
+
+- name: Open a new change request
+  when: existing_change_record | default('') | length == 0
+  ansible.builtin.import_tasks: open_change.yml
+
+- name: Report change record result
+  ansible.builtin.import_tasks: report.yml

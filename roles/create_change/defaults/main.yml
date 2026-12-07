@@ -1,0 +1,26 @@
+---
+# Suppress task output that may contain tokens or change payloads.
+hide_logs: true
+
+# Local wall-clock timezone used when interpreting survey date overrides.
+create_change_local_tz: Pacific/Auckland
+
+# ServiceNow date/time string format (UTC once stored).
+create_change_datetime_fmt: "%Y-%m-%d %H:%M:%S"
+
+# Existing change numbers must look like CHG1234567.
+create_change_number_pattern: '^CHG[0-9]{7}$'
+
+# Existing changes in these states are left unchanged (role succeeds without updating).
+# Values match servicenow.itsm change_request state labels.
+create_change_skip_update_states:
+  - assess
+  - authorize
+  - scheduled
+  - implement
+  - review
+
+# Existing changes in these states cause the role to fail.
+create_change_fail_states:
+  - closed
+  - canceled

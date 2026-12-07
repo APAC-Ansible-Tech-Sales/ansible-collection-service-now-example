@@ -1,0 +1,58 @@
+---
+# Create without assigned_to first. ServiceNow business rule "Abort changes on group"
+# rejects inserts/updates when Assigned to is set and Assignment group changes.
+- name: Create change request in ServiceNow
+  servicenow.itsm.change_request:
+    instance:
+      host: "{{ servicenow_instance }}"
+      access_token: "{{ servicenow_access_token }}"
+    state: new
+    assignment_group: "{{ assignment_group }}"
+    priority: "{{ priority }}"
+    risk: "{{ risk }}"
+    impact: "{{ impact }}"
+    short_description: "{{ short_description }}"
+    description: "{{ description }}"
+    other:
+      chg_model: "{{ chg_model }}"
+      business_service: "{{ business_service }}"
+      cmdb_ci: "{{ cmdb_ci }}"
+      justification: "{{ justification }}"
+      implementation_plan: "{{ implementation_plan }}"
+      risk_impact_analysis: "{{ risk_impact_analysis }}"
+      test_plan: "{{ test_plan }}"
+      backout_plan: "{{ backout_plan }}"
+      u_outage_required: "{{ u_outage_required }}"
+      u_technical_approval_required: "{{ u_technical_approval_required }}"
+      u_cab_required: "{{ u_cab_required }}"
+      start_date: "{{ start_date }}"
+      end_date: "{{ end_date }}"
+      u_outage_start_date: "{{ u_outage_start_date }}"
+      u_outage_end_date: "{{ u_outage_end_date }}"
+      u_devops_tool_url: "{{ job_run_url }}"
+  register: create_change_submit
+  no_log: "{{ hide_logs }}"
+  failed_when: create_change_submit.record.number | default('') | length == 0
+  changed_when: create_change_submit.record.number | default('') | length > 0
+
+- name: Capture created change identifiers
+  ansible.builtin.set_fact:
+    change_record: "{{ create_change_submit.record.number }}"
+    change_record_sys_id: "{{ create_change_submit.record.sys_id }}"
+    change_state: "{{ create_change_submit.record.state | default('new') }}"
+  changed_when: false
+
+# Prefer sys_id: number is not guaranteed unique (module error if multiple match).
+- name: Assign change request owner
+  servicenow.itsm.change_request:
+    instance:
+      host: "{{ servicenow_instance }}"
+      access_token: "{{ servicenow_access_token }}"
+    state: update
+    sys_id: "{{ change_record_sys_id }}"
+    other:
+      assigned_to: "{{ assigned_to }}"
+  register: create_change_assign
+  no_log: "{{ hide_logs }}"
+  failed_when: create_change_assign.record.sys_id | default('') != change_record_sys_id
+  changed_when: create_change_assign.record.assigned_to | default('') | length > 0

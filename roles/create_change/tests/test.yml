@@ -1,0 +1,60 @@
+---
+# Example exercise of create_change against a ServiceNow PDI.
+#
+# Secrets are embedded for local testing only — do not commit or share this file.
+# Requires CONTROLLER_HOST in the environment for job deep-links, e.g.:
+#   CONTROLLER_HOST=https://controller.example.local ansible-playbook -i inventory test.yml
+#
+- name: Exercise create_change role
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    # --- ServiceNow OAuth ---
+    servicenow_instance: https://dev498994.service-now.com
+    servicenow_client_id:
+    servicenow_client_secret:
+
+    # --- AAP job context (normally injected by the controller) ---
+    awx_job_id: "69"
+    awx_job_launch_type: manual
+    awx_user_first_name: Change
+    awx_user_last_name: Manager
+
+    # --- Optional schedule overrides (NZ local wall time) ---
+    # Leave empty to start "now" (UTC) and end after change_window_minutes.
+    custom_start_date: ""
+    custom_end_date: ""
+    change_window_minutes: "120"
+    change_window_start: "00:00:00"
+    change_window_end: "23:59:59"
+    change_window_days: "1 2 3 4 5 6 7"
+
+    # --- Set to a CHG####### to reuse instead of creating ---
+    # existing_change_record: "CHG0030008"
+
+    # --- Change request payload (adjust to values that exist in your instance) ---
+    chg_model: Normal
+    assignment_group: Change Management
+    business_service: IT Services
+    cmdb_ci: "null"
+    # servicenow.itsm expects labels, not numeric choice values
+    priority: moderate
+    risk: low
+    impact: low
+    short_description: "AAP create_change role example"
+    description: >-
+      Example change opened by roles/create_change/tests/test.yml
+      to validate OAuth and change creation.
+    justification: Validate ServiceNow automation from Ansible, for testing.
+    implementation_plan: Run the create_change role and verify the CHG number.
+    risk_impact_analysis: Low risk; non-production PDI instance.
+    test_plan: Confirm the change record exists and fields are populated.
+    backout_plan: Cancel or delete the example change request.
+    u_outage_required: true
+    u_technical_approval_required: false
+    u_cab_required: false
+
+  roles:
+    # get_oauth_token runs first via create_change meta dependencies
+    - role: create_change

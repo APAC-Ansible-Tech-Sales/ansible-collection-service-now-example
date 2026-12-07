@@ -1,0 +1,63 @@
+---
+- name: Derive UTC start of the change window
+  ansible.builtin.set_fact:
+    start_date: >-
+      {{
+        (custom_start_date | sn_as_utc(create_change_local_tz, create_change_datetime_fmt))
+        if (custom_start_date | default('') | length > 0)
+        else now(utc=true, fmt=create_change_datetime_fmt)
+      }}
+  changed_when: false
+
+- name: Require window duration when no custom end date is provided
+  when: custom_end_date | default('') | length == 0
+  ansible.builtin.assert:
+    that:
+      - change_window_minutes is defined and change_window_minutes | string | length > 0
+    fail_msg: "change_window_minutes is required when custom_end_date is omitted."
+
+- name: Derive UTC end of the change window
+  ansible.builtin.set_fact:
+    end_date: >-
+      {{
+        (custom_end_date | sn_as_utc(create_change_local_tz, create_change_datetime_fmt))
+        if (custom_end_date | default('') | length > 0)
+        else (start_date | sn_add_minutes(change_window_minutes, create_change_datetime_fmt))
+      }}
+  changed_when: false
+
+- name: Score proposed bounds against the approved local window
+  ansible.builtin.set_fact:
+    create_change_start_ok: >-
+      {{
+        start_date | sn_within_window(
+          change_window_start,
+          change_window_end,
+          change_window_days,
+          create_change_local_tz,
+          create_change_datetime_fmt
+        )
+      }}
+    create_change_end_ok: >-
+      {{
+        end_date | sn_within_window(
+          change_window_start,
+          change_window_end,
+          change_window_days,
+          create_change_local_tz,
+          create_change_datetime_fmt
+        )
+      }}
+  changed_when: false
+
+- name: Refuse dates outside the approved local window
+  ansible.builtin.assert:
+    that:
+      - create_change_start_ok | bool
+      - create_change_end_ok | bool
+    fail_msg: >-
+      Proposed window is outside the approved change window.
+      Start (local): {{ start_date | sn_as_local(create_change_local_tz, create_change_datetime_fmt) }}.
+      End (local): {{ end_date | sn_as_local(create_change_local_tz, create_change_datetime_fmt) }}.
+      Allowed clock: {{ change_window_start }}-{{ change_window_end }}.
+      Allowed days (1=Mon..7=Sun): {{ change_window_days }}.

@@ -1,0 +1,36 @@
+---
+# ServiceNow docs: https://www.servicenow.com/docs/r/platform-security/authentication/t_SettingUpOAuth.html
+
+- name: Assert
+  block:
+    - name: Assert variables are defined
+      ansible.builtin.assert:
+        that:
+          - servicenow_instance is defined and servicenow_instance != ''
+          - servicenow_client_id is defined and servicenow_client_id != ''
+          - servicenow_client_secret is defined and servicenow_client_secret != ''
+        fail_msg: "All required inputs must be provided."
+
+- name: Get token
+  block:
+    - name: Get oauth token
+      ansible.builtin.uri:
+        url: "{{ servicenow_instance }}/oauth_token.do"
+        method: POST
+        headers:
+          Content-Type: "application/x-www-form-urlencoded"
+        body:
+          grant_type: client_credentials
+          client_id: "{{ servicenow_client_id }}"
+          client_secret: "{{ servicenow_client_secret }}"
+        body_format: form-urlencoded
+        return_content: true
+        status_code: 200
+      register: response
+      no_log: "{{ hide_logs }}"
+      failed_when: response.json.access_token is not defined
+
+    - name: Set token as fact
+      ansible.builtin.set_fact:
+        servicenow_access_token: "{{ response.json.access_token }}"
+      no_log: "{{ hide_logs }}"

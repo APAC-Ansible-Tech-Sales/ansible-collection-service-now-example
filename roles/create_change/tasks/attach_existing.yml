@@ -1,0 +1,62 @@
+---
+# Query by number + active=true so inactive duplicate CHG numbers are ignored.
+- name: Look up active change request by number
+  servicenow.itsm.change_request_info:
+    instance:
+      host: "{{ servicenow_instance }}"
+      access_token: "{{ servicenow_access_token }}"
+    query:
+      - number: "= {{ existing_change_record }}"
+        active: "= true"
+  register: create_change_lookup
+  no_log: "{{ hide_logs }}"
+  changed_when: false
+
+- name: Require exactly one active change for the given number
+  ansible.builtin.assert:
+    that:
+      - create_change_lookup.records | default([]) | length == 1
+      - create_change_lookup.records[0].sys_id | default('') | length > 0
+    fail_msg: >-
+      Expected exactly one active change for {{ existing_change_record }},
+      found {{ create_change_lookup.records | default([]) | length }}.
+      Inactive duplicates are ignored; clean up extra active records if needed.
+
+- name: Capture existing change identifiers and current record
+  ansible.builtin.set_fact:
+    change_record: "{{ create_change_lookup.records[0].number }}"
+    change_record_sys_id: "{{ create_change_lookup.records[0].sys_id }}"
+    change_state: "{{ create_change_lookup.records[0].state | default('n/a') }}"
+    create_change_existing_state: "{{ create_change_lookup.records[0].state | default('') | lower }}"
+    start_date: "{{ create_change_lookup.records[0].start_date | default('n/a') }}"
+    end_date: "{{ create_change_lookup.records[0].end_date | default('n/a') }}"
+  changed_when: false
+
+- name: Fail when the existing change is closed or canceled
+  when: create_change_existing_state in (create_change_fail_states | map('lower') | list)
+  ansible.builtin.fail:
+    msg: >-
+      Cannot continue with change {{ change_record }} because it is in state
+      '{{ create_change_lookup.records[0].state }}'.
+      Closed or canceled changes cannot be reused or updated.
+
+- name: Skip further updates when the existing change has progressed past New
+  when: create_change_existing_state in (create_change_skip_update_states | map('lower') | list)
+  block:
+    - name: Note that the existing change will not be updated
+      ansible.builtin.debug:
+        msg: >-
+          Change {{ change_record }} is in state '{{ create_change_lookup.records[0].state }}'.
+          Further updates will not be applied. Re-runs are allowed while the change remains
+          in Assess, Authorize, Scheduled, Implement, or Review.
+
+    - name: Mark update path as skipped
+      ansible.builtin.set_fact:
+        create_change_skip_update: true
+      changed_when: false
+
+- name: Allow updates when the existing change is still New
+  when: create_change_skip_update is not defined
+  ansible.builtin.set_fact:
+    create_change_skip_update: false
+  changed_when: false

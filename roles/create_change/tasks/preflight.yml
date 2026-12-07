@@ -1,0 +1,41 @@
+---
+- name: Assert required inputs are defined and non-empty
+  ansible.builtin.assert:
+    that:
+      - lookup('ansible.builtin.env', 'CONTROLLER_HOST') | length > 0
+      - servicenow_instance is defined and servicenow_instance | string | length > 0
+      - servicenow_access_token is defined and servicenow_access_token | string | length > 0
+      - awx_job_id is defined and awx_job_id | string | length > 0
+      - awx_job_launch_type is defined and awx_job_launch_type | string | length > 0
+      - awx_user_first_name is defined and awx_user_first_name | string | length > 0
+      - awx_user_last_name is defined and awx_user_last_name | string | length > 0
+      - chg_model is defined and chg_model | string | length > 0
+      - assignment_group is defined and assignment_group | string | length > 0
+      - business_service is defined and business_service | string | length > 0
+      - cmdb_ci is defined and cmdb_ci | string | length > 0
+      - priority is defined and priority | string | length > 0
+      - risk is defined and risk | string | length > 0
+      - impact is defined and impact | string | length > 0
+      - short_description is defined and short_description | string | length > 0
+      - description is defined and description | string | length > 0
+      - justification is defined and justification | string | length > 0
+      - implementation_plan is defined and implementation_plan | string | length > 0
+      - risk_impact_analysis is defined and risk_impact_analysis | string | length > 0
+      - test_plan is defined and test_plan | string | length > 0
+      - backout_plan is defined and backout_plan | string | length > 0
+      - u_outage_required is defined and u_outage_required | type_debug == 'bool'
+      - u_technical_approval_required is defined and u_technical_approval_required | type_debug == 'bool'
+      - u_cab_required is defined and u_cab_required | type_debug == 'bool'
+      - change_window_start is defined and change_window_start | string | length > 0
+      - change_window_end is defined and change_window_end | string | length > 0
+      - change_window_days is defined and change_window_days | string | length > 0
+    fail_msg: "All required inputs must be defined and non-empty."
+
+- name: Reject relaunches that omit an existing change number
+  when:
+    - awx_job_launch_type == 'relaunch'
+    - existing_change_record | default('') | length == 0
+  ansible.builtin.fail:
+    msg: >-
+      This job was relaunched and the parent change number cannot be resolved
+      automatically. Start a fresh job and pass existing_change_record.
