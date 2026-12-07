@@ -34,7 +34,7 @@ argument_specs:
         required: true
         description: >-
           How the job was started (manual, relaunch, scheduled, etc.).
-          Injected by automation controller. Relaunch without an existing change number fails.
+          Injected by the user. Relaunch without an existing change number fails.
       awx_user_first_name:
         type: str
         required: true
