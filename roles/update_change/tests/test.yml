@@ -12,8 +12,8 @@
   vars:
     # --- ServiceNow OAuth ---
     servicenow_instance: https://dev498994.service-now.com
-    servicenow_client_id: c9977904efd544fd96d6efc562d9076a
-    servicenow_client_secret: 'B|gqOo|$]a<b@3808.`1.dM7O`ghRE2X'
+    servicenow_client_id: ""
+    servicenow_client_secret: ''
 
     # --- AAP job context (normally injected by the controller) ---
     awx_job_id: "69"
