@@ -1,0 +1,28 @@
+---
+- name: Assert required inputs are defined and non-empty
+  ansible.builtin.assert:
+    that:
+      - servicenow_instance is defined and servicenow_instance | string | length > 0
+      - servicenow_access_token is defined and servicenow_access_token | string | length > 0
+      - change_record is defined and change_record | string | length > 0
+      - change_type is defined and change_type | string | length > 0
+      - update_type is defined and update_type | string | length > 0
+      - update_change_local_tz is defined and update_change_local_tz | string | length > 0
+      - update_change_datetime_fmt is defined and update_change_datetime_fmt | string | length > 0
+      - update_change_review_note is defined and update_change_review_note | string | length > 0
+    fail_msg: "All required inputs must be defined and non-empty."
+
+- name: Require update_type to be an allowed value
+  ansible.builtin.assert:
+    that:
+      - (update_type | lower) in (update_change_allowed_update_types | map('lower') | list)
+    fail_msg: >-
+      update_type '{{ update_type }}' is not allowed.
+      Use one of: {{ update_change_allowed_update_types | join(', ') }}.
+
+- name: Require work_notes when update_type is notes
+  when: update_type | lower == 'notes'
+  ansible.builtin.assert:
+    that:
+      - work_notes | default('') | length > 0
+    fail_msg: "work_notes is required when update_type is notes."

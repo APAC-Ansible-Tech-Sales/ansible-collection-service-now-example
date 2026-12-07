@@ -1,0 +1,30 @@
+---
+- name: Normalize report fields
+  ansible.builtin.set_fact:
+    update_change_report:
+      change_record: "{{ change_record }}"
+      change_state: "{{ update_change_state | default('n/a') }}"
+      update_type: "{{ update_type | lower }}"
+      work_start_time: "{{ update_change_work_start | default(update_change_existing_work_start | default('n/a')) }}"
+      work_start_updated: "{{ update_change_work_start_updated | default(false) | bool }}"
+      work_notes_updated: "{{ update_change_work_notes_updated | default(false) | bool }}"
+      implement_skipped: "{{ update_change_skip_implement | default(false) | bool }}"
+      devops_tool_url: "{{ update_change_devops_tool_url | default('n/a') }}"
+  changed_when: false
+
+- name: Publish update report stats for workflow inheritance
+  ansible.builtin.set_stats:
+    data: "{{ update_change_report }}"
+  changed_when: false
+
+- name: Show update report
+  ansible.builtin.debug:
+    msg: >-
+      Change order: {{ update_change_report.change_record }}
+      | State: {{ update_change_report.change_state }}
+      | Update: {{ update_change_report.update_type }}
+      | work_start_time: {{ update_change_report.work_start_time }}
+      | work_start updated: {{ update_change_report.work_start_updated }}
+      | work_notes updated: {{ update_change_report.work_notes_updated }}
+      | implement skipped: {{ update_change_report.implement_skipped }}
+      | AAP URL: {{ update_change_report.devops_tool_url }}

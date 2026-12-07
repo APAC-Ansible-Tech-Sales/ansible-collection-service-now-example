@@ -1,0 +1,75 @@
+---
+# Look up by number, then pick the matching type (inactive/closed duplicates included).
+- name: Look up change requests by number
+  servicenow.itsm.change_request_info:
+    instance:
+      host: "{{ servicenow_instance }}"
+      access_token: "{{ servicenow_access_token }}"
+    sysparm_query: "number={{ change_record }}"
+  register: update_change_lookup
+  no_log: "{{ hide_logs }}"
+  changed_when: false
+
+- name: Select the change matching change_type
+  ansible.builtin.set_fact:
+    update_change_matches: >-
+      {{
+        update_change_lookup.records | default([])
+        | selectattr('type', 'defined')
+        | selectattr('type', 'equalto', change_type | lower)
+        | list
+      }}
+  changed_when: false
+
+- name: Require exactly one usable change for the given number and type
+  vars:
+    update_change_match_count: "{{ update_change_matches | length }}"
+    update_change_match_state: "{{ update_change_matches[0].state | default('') if (update_change_matches | length > 0) else '' }}"
+  ansible.builtin.assert:
+    that:
+      - update_change_match_count | int == 1
+      - update_change_matches[0].sys_id | default('') | length > 0
+      - (update_change_match_state | lower) not in (update_change_fail_states | map('lower') | list)
+    fail_msg: >-
+      {% if (update_change_match_count | int == 1)
+         and (update_change_match_state | lower) in (update_change_fail_states | map('lower') | list) -%}
+      Change record {{ change_record }} is in state '{{ update_change_match_state }}'.
+      Closed or canceled changes cannot be updated.
+      {%- else -%}
+      Expected exactly one change for {{ change_record }} with type
+      '{{ change_type | lower }}',
+      found {{ update_change_match_count }}
+      ({{ update_change_lookup.records | default([]) | length }} total for that number).
+      {%- endif %}
+
+- name: Capture change identifiers
+  ansible.builtin.set_fact:
+    update_change_sys_id: "{{ update_change_matches[0].sys_id }}"
+    update_change_state: "{{ update_change_matches[0].state | default('') }}"
+    update_change_existing_work_start: "{{ update_change_matches[0].work_start | default('') }}"
+  changed_when: false
+
+- name: Skip implement updates when the change is already in implement
+  when:
+    - update_type | lower == 'implement'
+    - (update_change_state | lower) == 'implement'
+  block:
+    - name: Note that implement updates will be skipped
+      ansible.builtin.debug:
+        msg: >-
+          Change {{ change_record }} is already in state 'implement'.
+          Skipping work_start, workflow URL, and state updates.
+
+    - name: Capture skipped implement result
+      ansible.builtin.set_fact:
+        update_change_skip_implement: true
+        update_change_work_start: "{{ update_change_existing_work_start }}"
+        update_change_work_start_updated: false
+        update_change_work_notes_updated: false
+      changed_when: false
+
+- name: Allow implement updates when the change is not already in implement
+  when: update_change_skip_implement is not defined
+  ansible.builtin.set_fact:
+    update_change_skip_implement: false
+  changed_when: false

@@ -1,0 +1,29 @@
+---
+# Suppress task output that may contain tokens or change payloads.
+hide_logs: true
+
+# Datetime format for work_start_time values.
+update_change_datetime_fmt: "%Y-%m-%d %H:%M:%S"
+
+# Timezone used when work_start_time defaults to "now".
+update_change_local_tz: Pacific/Auckland
+
+update_change_allowed_update_types:
+  - implement
+  - review
+  - notes
+
+# Automated work note used when update_type is review.
+update_change_review_note: "Ready for review"
+
+# Actual start time used when update_type is implement.
+# Empty means "now" in update_change_local_tz.
+work_start_time: ""
+
+# Work notes used when update_type is notes.
+work_notes: ""
+
+# Changes in these states cannot be updated.
+update_change_fail_states:
+  - closed
+  - canceled

@@ -1,0 +1,97 @@
+---
+argument_specs:
+  main:
+    short_description: Update a ServiceNow change to implement or review.
+    description:
+      - Resolves a change by number and type, then either moves it to implement
+        with work_start, moves it to review with an automated note, or writes
+        custom work notes only.
+      - When work_notes is set, the role updates notes and skips implement/review.
+      - When update_type is implement, work_start_time defaults to the current time
+        in update_change_local_tz, the change state is set to implement, and
+        u_devops_tool_url is set to the AAP workflow URL (or job URL).
+      - If the change is already in implement, implement updates are skipped.
+      - When update_type is review, the change is moved to review and
+        update_change_review_note is written as a work note. work_start is not set.
+      - When update_type is notes, only work_notes is written.
+      - work_start on the record is not overwritten if it is already populated.
+      - Fails when the change is Closed or Canceled.
+      - Depends on get_oauth_token, which runs first and sets servicenow_access_token
+        from client credentials.
+      - Requires the CONTROLLER_HOST environment variable and awx_job_id when
+        update_type is implement.
+    options:
+      servicenow_instance:
+        type: str
+        required: true
+        description: ServiceNow instance URL.
+      servicenow_client_id:
+        type: str
+        required: true
+        description: OAuth client ID used by the get_oauth_token dependency.
+      servicenow_client_secret:
+        type: str
+        required: true
+        description: OAuth client secret used by the get_oauth_token dependency.
+      awx_job_id:
+        type: str
+        required: false
+        description: >-
+          Current job ID. Injected by automation controller as awx_job_id.
+          Required when update_type is implement.
+      awx_workflow_job_id:
+        type: str
+        required: false
+        description: >-
+          Current workflow job ID when launched from a workflow. Injected by
+          automation controller. Used to build the preferred workflow deep-link.
+      change_record:
+        type: str
+        required: true
+        description: Change request number to update (for example CHG0030008).
+      change_type:
+        type: str
+        required: true
+        description: >-
+          ServiceNow change type used only to select the correct record when
+          duplicate numbers exist. The role does not update this field.
+      update_type:
+        type: str
+        required: true
+        description: >-
+          Target path. Use implement to set work_start and move to implement, or
+          review to move to review with update_change_review_note. Or notes to write work notes only.
+      work_start_time:
+        type: str
+        required: false
+        default: ""
+        description: >-
+          Local datetime for work_start (YYYY-MM-DD HH:MM:SS) in update_change_local_tz.
+          When empty, the current time in that timezone is used. Only used when
+          update_type is implement.
+      work_notes:
+        type: str
+        required: false
+        default: ""
+        description: >-
+          When set, write these work notes and skip implement/review state updates.
+      update_change_review_note:
+        type: str
+        required: false
+        default: "Ready for review"
+        description: Work note written when update_type is review.
+      update_change_local_tz:
+        type: str
+        required: false
+        default: Pacific/Auckland
+        description: Timezone used when work_start_time defaults to now.
+      update_change_datetime_fmt:
+        type: str
+        required: false
+        default: "%Y-%m-%d %H:%M:%S"
+        description: Datetime format used for work_start_time.
+      hide_logs:
+        type: bool
+        required: false
+        default: true
+        description: When true, suppress task logs that may contain tokens or change payloads.

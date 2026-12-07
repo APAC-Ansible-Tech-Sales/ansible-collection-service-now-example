@@ -1,0 +1,90 @@
+---
+- name: Require controller context for implement updates
+  ansible.builtin.assert:
+    that:
+      - lookup('ansible.builtin.env', 'CONTROLLER_HOST') | length > 0
+      - awx_job_id is defined and awx_job_id | string | length > 0
+    fail_msg: >-
+      CONTROLLER_HOST and awx_job_id are required when update_type=implement so the
+      implement update can set the AAP workflow/job URL.
+
+- name: Resolve work_start_time to local now when unset
+  ansible.builtin.set_fact:
+    update_change_work_start_value: >-
+      {{
+        work_start_time
+        if (work_start_time | default('') | length > 0)
+        else ('' | sn_now(update_change_local_tz, update_change_datetime_fmt))
+      }}
+  changed_when: false
+
+- name: Validate work_start_time format
+  ansible.builtin.assert:
+    that:
+      - >-
+          (update_change_work_start_value | to_datetime(update_change_datetime_fmt)).strftime(update_change_datetime_fmt)
+          == update_change_work_start_value
+    fail_msg: >-
+      Invalid work_start_time value '{{ update_change_work_start_value }}'.
+      Must match format {{ update_change_datetime_fmt }}.
+
+- name: Skip overwriting work_start when it is already set
+  when: update_change_existing_work_start | string | length > 0
+  block:
+    - name: Note that work_start will not be overwritten
+      ansible.builtin.debug:
+        msg: >-
+          work_start is already set to '{{ update_change_existing_work_start }}'
+          on {{ change_record }}. Leaving the timestamp unchanged and moving
+          the change to implement.
+
+    - name: Capture existing work_start value
+      ansible.builtin.set_fact:
+        update_change_work_start: "{{ update_change_existing_work_start }}"
+        update_change_work_start_updated: false
+      changed_when: false
+
+- name: Choose work_start value to send
+  ansible.builtin.set_fact:
+    update_change_work_start_payload: >-
+      {{
+        update_change_existing_work_start
+        if (update_change_existing_work_start | string | length > 0)
+        else update_change_work_start_value
+      }}
+  changed_when: false
+
+- name: Choose AAP URL to store on the change
+  ansible.builtin.set_fact:
+    update_change_devops_tool_url: >-
+      {{
+        workflow_job_run_url
+        if (workflow_job_run_url | default('None') != 'None')
+        else job_run_url
+      }}
+  changed_when: false
+
+- name: Update work_start, workflow URL, and set state to implement
+  servicenow.itsm.change_request:
+    instance:
+      host: "{{ servicenow_instance }}"
+      access_token: "{{ servicenow_access_token }}"
+    state: implement
+    sys_id: "{{ update_change_sys_id }}"
+    other:
+      work_start: "{{ update_change_work_start_payload }}"
+      u_devops_tool_url: "{{ update_change_devops_tool_url }}"
+  register: update_change_work_start_result
+  no_log: "{{ hide_logs }}"
+  failed_when: >-
+    update_change_work_start_result.record is not defined
+    or update_change_work_start_result.record.sys_id | default('') != update_change_sys_id
+  changed_when: true
+
+- name: Capture work_start update result
+  ansible.builtin.set_fact:
+    update_change_work_start: "{{ update_change_work_start_result.record.work_start | default(update_change_work_start_payload) }}"
+    update_change_work_start_updated: "{{ update_change_existing_work_start | string | length == 0 }}"
+    update_change_work_notes_updated: false
+    update_change_state: "{{ update_change_work_start_result.record.state | default('implement') }}"
+  changed_when: false

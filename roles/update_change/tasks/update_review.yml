@@ -1,0 +1,26 @@
+---
+# Review path: no work_start; move the change to review with an automated note.
+- name: Move change to review with automated note
+  servicenow.itsm.change_request:
+    instance:
+      host: "{{ servicenow_instance }}"
+      access_token: "{{ servicenow_access_token }}"
+    state: review
+    sys_id: "{{ update_change_sys_id }}"
+    other:
+      work_notes: "{{ update_change_review_note }}"
+  register: update_change_review_result
+  no_log: "{{ hide_logs }}"
+  failed_when: >-
+    update_change_review_result.record is not defined
+    or update_change_review_result.record.sys_id | default('') != update_change_sys_id
+  changed_when: true
+
+- name: Capture review update result
+  ansible.builtin.set_fact:
+    update_change_work_notes: "{{ update_change_review_note }}"
+    update_change_work_notes_updated: true
+    update_change_work_start: "{{ update_change_existing_work_start | default('') }}"
+    update_change_work_start_updated: false
+    update_change_state: "{{ update_change_review_result.record.state | default('review') }}"
+  changed_when: false

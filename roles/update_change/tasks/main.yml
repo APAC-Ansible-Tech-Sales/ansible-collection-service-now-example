@@ -1,0 +1,29 @@
+---
+- name: Run preflight checks
+  ansible.builtin.import_tasks: preflight.yml
+
+- name: Resolve change record
+  ansible.builtin.import_tasks: resolve.yml
+
+- name: Build controller deep-links
+  when:
+    - update_type | lower == 'implement'
+    - not (update_change_skip_implement | bool)
+  ansible.builtin.import_tasks: controller_links.yml
+
+- name: Add work notes to the change record
+  when: update_type | lower == 'notes'
+  ansible.builtin.import_tasks: update_work_notes.yml
+
+- name: Set work_start and move the change to implement
+  when:
+    - update_type | lower == 'implement'
+    - not (update_change_skip_implement | bool)
+  ansible.builtin.import_tasks: update_work_start.yml
+
+- name: Move the change to review
+  when: update_type | lower == 'review'
+  ansible.builtin.import_tasks: update_review.yml
+
+- name: Report update result
+  ansible.builtin.import_tasks: report.yml

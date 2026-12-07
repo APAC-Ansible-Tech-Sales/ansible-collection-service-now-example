@@ -1,0 +1,26 @@
+---
+# Notes-only path: never touches work_start or change state.
+- name: Update work_notes in ServiceNow
+  servicenow.itsm.change_request:
+    instance:
+      host: "{{ servicenow_instance }}"
+      access_token: "{{ servicenow_access_token }}"
+    state: update
+    sys_id: "{{ update_change_sys_id }}"
+    other:
+      work_notes: "{{ work_notes }}"
+  register: update_change_work_notes_result
+  no_log: "{{ hide_logs }}"
+  failed_when: >-
+    update_change_work_notes_result.record is not defined
+    or update_change_work_notes_result.record.sys_id | default('') != update_change_sys_id
+  changed_when: true
+
+- name: Capture work_notes result
+  ansible.builtin.set_fact:
+    update_change_work_notes: "{{ work_notes }}"
+    update_change_work_notes_updated: true
+    update_change_work_start: "{{ update_change_existing_work_start | default('') }}"
+    update_change_work_start_updated: false
+    update_change_state: "{{ update_change_work_notes_result.record.state | default(update_change_state) }}"
+  changed_when: false
