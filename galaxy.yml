@@ -1,0 +1,20 @@
+---
+namespace: adoption_architects
+name: service_now
+version: "1.0.0"
+readme: README.md
+authors:
+  - Phil White (github.com/phwhite-redhat)
+description: Collection for automating Service Now
+license:
+  - "GPL-3.0-or-later"
+tags:
+  - service_now
+  - automation
+repository: https://github.com/APAC-Ansible-Tech-Sales/ansible-collection-service-now-example
+documentation: https://github.com/APAC-Ansible-Tech-Sales/ansible-collection-service-now-example
+homepage: https://github.com/APAC-Ansible-Tech-Sales/ansible-collection-service-now-example
+build_ignore:
+  # https://docs.ansible.com/ansible/devel/dev_guide/developing_collections_distributing.html#ignoring-files-and-folders
+  - .gitignore
+dependencies: {}
