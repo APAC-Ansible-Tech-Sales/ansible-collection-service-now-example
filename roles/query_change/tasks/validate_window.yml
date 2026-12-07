@@ -1,0 +1,26 @@
+---
+# ServiceNow stores start_date / end_date as UTC strings (YYYY-MM-DD HH:MM:SS).
+# Lexicographic comparison is valid for that format.
+- name: Require change window bounds on the record
+  ansible.builtin.assert:
+    that:
+      - query_change_start_date | string | length > 0
+      - query_change_end_date | string | length > 0
+    fail_msg: >-
+      Change record {{ change_record }} is missing start_date or end_date.
+      Cannot validate the change window.
+
+- name: Capture current UTC time for the window check
+  ansible.builtin.set_fact:
+    query_change_now_utc: "{{ now(utc=true, fmt=query_change_datetime_fmt) }}"
+  changed_when: false
+
+- name: Validate current UTC time is within the change window
+  ansible.builtin.assert:
+    that:
+      - query_change_now_utc >= query_change_start_date
+      - query_change_now_utc <= query_change_end_date
+    fail_msg: >-
+      Current time {{ query_change_now_utc }} UTC is outside the scheduled change window
+      {{ query_change_start_date }} → {{ query_change_end_date }}
+      for change {{ change_record }}.

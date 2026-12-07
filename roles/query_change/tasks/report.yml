@@ -1,0 +1,27 @@
+---
+- name: Normalize report fields
+  ansible.builtin.set_fact:
+    query_change_report:
+      change_record: "{{ change_record }}"
+      change_state: "{{ query_change_state }}"
+      desired_state: "{{ desired_state }}"
+      conflict_status: "{{ query_change_conflict_status | default('n/a') }}"
+      start_date: "{{ query_change_start_date }}"
+      end_date: "{{ query_change_end_date }}"
+      checked_at: "{{ query_change_now_utc }}"
+  changed_when: false
+
+- name: Publish query report stats for workflow inheritance
+  ansible.builtin.set_stats:
+    data: "{{ query_change_report }}"
+  changed_when: false
+
+- name: Show query report
+  ansible.builtin.debug:
+    msg: >-
+      Change order: {{ query_change_report.change_record }}
+      | State: {{ query_change_report.change_state }}
+      | Desired: {{ query_change_report.desired_state }}
+      | Conflict: {{ query_change_report.conflict_status }}
+      | Window: {{ query_change_report.start_date }} → {{ query_change_report.end_date }}
+      | Checked at: {{ query_change_report.checked_at }} UTC

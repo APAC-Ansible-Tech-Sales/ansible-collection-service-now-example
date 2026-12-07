@@ -1,0 +1,94 @@
+---
+# Look up by number only (same as Table API), then pick the matching type in Ansible.
+# Do not filter active=true — closed records are inactive and must still be found.
+- name: Look up change requests by number
+  servicenow.itsm.change_request_info:
+    instance:
+      host: "{{ servicenow_instance }}"
+      access_token: "{{ servicenow_access_token }}"
+    sysparm_query: "number={{ change_record }}"
+  register: query_change_lookup
+  no_log: "{{ hide_logs }}"
+  changed_when: false
+
+- name: Select the change matching change_type
+  ansible.builtin.set_fact:
+    query_change_matches: >-
+      {{
+        query_change_lookup.records | default([])
+        | selectattr('type', 'defined')
+        | selectattr('type', 'equalto', change_type | lower)
+        | list
+      }}
+  changed_when: false
+
+- name: Require exactly one usable change for the given number and type
+  vars:
+    query_change_match_count: "{{ query_change_matches | length }}"
+    query_change_match_state: "{{ query_change_matches[0].state | default('') if (query_change_matches | length > 0) else '' }}"
+  ansible.builtin.assert:
+    that:
+      - query_change_match_count | int == 1
+      - query_change_matches[0].sys_id | default('') | length > 0
+      - (query_change_match_state | lower) not in (query_change_fail_states | map('lower') | list)
+    fail_msg: >-
+      {% if (query_change_match_count | int == 1)
+         and (query_change_match_state | lower) in (query_change_fail_states | map('lower') | list) -%}
+      Change record {{ change_record }} is in state '{{ query_change_match_state }}'.
+      Closed or canceled changes cannot proceed.
+      {%- else -%}
+      Expected exactly one change for {{ change_record }} with type
+      '{{ change_type | lower }}',
+      found {{ query_change_match_count }}
+      ({{ query_change_lookup.records | default([]) | length }} total for that number).
+      {%- endif %}
+
+- name: Capture change identifiers
+  ansible.builtin.set_fact:
+    query_change_sys_id: "{{ query_change_matches[0].sys_id }}"
+    query_change_state: "{{ query_change_matches[0].state | default('') }}"
+  changed_when: false
+
+# Keep querying by sys_id until desired_state or a terminal fail state.
+# Fail only when the lookup itself is unusable; state checks happen below so
+# exhausted retries still get a clear "did not reach desired state" message.
+- name: Query ServiceNow for change record state by sys_id
+  servicenow.itsm.change_request_info:
+    instance:
+      host: "{{ servicenow_instance }}"
+      access_token: "{{ servicenow_access_token }}"
+    sys_id: "{{ query_change_sys_id }}"
+  register: query_change_result
+  until: >-
+    (query_change_result.records[0].state | default('') | lower) == (desired_state | lower)
+    or (query_change_result.records[0].state | default('') | lower) in (query_change_fail_states | map('lower') | list)
+  retries: "{{ query_change_retries }}"
+  delay: "{{ query_change_delay }}"
+  failed_when: >-
+    query_change_result.records | default([]) | length != 1
+    or query_change_result.records[0].sys_id | default('') != query_change_sys_id
+  changed_when: false
+  no_log: "{{ hide_logs }}"
+
+- name: Capture queried change fields
+  ansible.builtin.set_fact:
+    query_change_state: "{{ query_change_result.records[0].state }}"
+    query_change_start_date: "{{ query_change_result.records[0].start_date | default('') }}"
+    query_change_end_date: "{{ query_change_result.records[0].end_date | default('') }}"
+    query_change_conflict_status: "{{ query_change_result.records[0].conflict_status | default('n/a') }}"
+  changed_when: false
+
+- name: Fail when the change became closed or canceled while querying
+  when: (query_change_state | lower) in (query_change_fail_states | map('lower') | list)
+  ansible.builtin.fail:
+    msg: >-
+      Change record {{ change_record }} is in state '{{ query_change_state }}'.
+      Closed or canceled changes cannot proceed.
+
+- name: Fail when the change did not reach the desired state
+  when: (query_change_state | lower) != (desired_state | lower)
+  ansible.builtin.fail:
+    msg: >-
+      Change record {{ change_record }} did not reach state '{{ desired_state }}'
+      after {{ query_change_retries }} attempts
+      (last state: {{ query_change_state | default('unknown') }}).

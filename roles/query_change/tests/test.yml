@@ -1,0 +1,27 @@
+---
+# Example exercise of query_change against a ServiceNow.
+#
+# Secrets are embedded for local testing only — do not commit or share this file.
+#
+- name: Exercise query_change role
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    # --- ServiceNow OAuth ---
+    servicenow_instance: https://dev498994.service-now.com
+    servicenow_client_id: c9977904efd544fd96d6efc562d9076a
+    servicenow_client_secret: 'B|gqOo|$]a<b@3808.`1.dM7O`ghRE2X'
+
+    # --- Change to query (normally inherited from create_change / set_stats) ---
+    change_record: CHG0030012
+    change_type: normal
+    desired_state: scheduled
+
+    # --- Optional query overrides ---
+    # query_change_retries: 3
+    # query_change_delay: 10
+
+  roles:
+    # get_oauth_token runs first via query_change meta dependencies
+    - role: query_change

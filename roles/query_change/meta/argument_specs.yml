@@ -1,0 +1,63 @@
+---
+argument_specs:
+  main:
+    short_description: Query a ServiceNow change until it reaches a desired state.
+    description:
+      - Looks up changes by number, selects the record whose type matches change_type
+        (so inactive/closed duplicates are still found), then queries by sys_id until
+        it reaches desired_state (scheduled, implement, or review), or until retries
+        are exhausted.
+      - Fails immediately once the change is Closed or Canceled.
+      - After the desired state is reached, confirms the current UTC time falls
+        within the change record start_date and end_date window.
+      - Depends on get_oauth_token, which runs first and sets servicenow_access_token
+        from client credentials.
+    options:
+      servicenow_instance:
+        type: str
+        required: true
+        description: ServiceNow instance URL.
+      servicenow_client_id:
+        type: str
+        required: true
+        description: OAuth client ID used by the get_oauth_token dependency.
+      servicenow_client_secret:
+        type: str
+        required: true
+        description: OAuth client secret used by the get_oauth_token dependency.
+      change_record:
+        type: str
+        required: true
+        description: Change request number to query (for example CHG0030008).
+      change_type:
+        type: str
+        required: true
+        description: >-
+          ServiceNow change type used to select the correct record when duplicate
+          numbers exist (normal, standard, or emergency).
+      desired_state:
+        type: str
+        required: true
+        description: >-
+          Target change state to wait for. Must be one of scheduled, implement, or review
+          (servicenow.itsm labels).
+      query_change_retries:
+        type: int
+        required: false
+        default: 3
+        description: How many times to query ServiceNow before giving up.
+      query_change_delay:
+        type: int
+        required: false
+        default: 8
+        description: Seconds to wait between query attempts.
+      query_change_datetime_fmt:
+        type: str
+        required: false
+        default: "%Y-%m-%d %H:%M:%S"
+        description: Datetime format used for ServiceNow start/end fields and the window check.
+      hide_logs:
+        type: bool
+        required: false
+        default: true
+        description: When true, suppress task logs that may contain tokens or change payloads.

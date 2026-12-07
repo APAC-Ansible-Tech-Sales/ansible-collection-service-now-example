@@ -1,0 +1,12 @@
+---
+- name: Run preflight checks
+  ansible.builtin.import_tasks: preflight.yml
+
+- name: Query change record until desired or terminal state
+  ansible.builtin.import_tasks: query.yml
+
+- name: Validate current time is within the change window
+  ansible.builtin.import_tasks: validate_window.yml
+
+- name: Report query result
+  ansible.builtin.import_tasks: report.yml

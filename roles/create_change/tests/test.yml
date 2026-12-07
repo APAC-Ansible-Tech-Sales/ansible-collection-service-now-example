@@ -1,5 +1,5 @@
 ---
-# Example exercise of create_change against a ServiceNow PDI.
+# Example exercise of create_change against a ServiceNow.
 #
 # Secrets are embedded for local testing only — do not commit or share this file.
 # Requires CONTROLLER_HOST in the environment for job deep-links, e.g.:
@@ -12,8 +12,8 @@
   vars:
     # --- ServiceNow OAuth ---
     servicenow_instance: https://dev498994.service-now.com
-    servicenow_client_id:
-    servicenow_client_secret:
+    servicenow_client_id: c9977904efd544fd96d6efc562d9076a
+    servicenow_client_secret: 'B|gqOo|$]a<b@3808.`1.dM7O`ghRE2X'
 
     # --- AAP job context (normally injected by the controller) ---
     awx_job_id: "69"
@@ -31,7 +31,7 @@
     change_window_days: "1 2 3 4 5 6 7"
 
     # --- Set to a CHG####### to reuse instead of creating ---
-    # existing_change_record: "CHG0030008"
+    existing_change_record: "CHG0030012"
 
     # --- Change request payload (adjust to values that exist in your instance) ---
     chg_model: Normal
@@ -48,7 +48,7 @@
       to validate OAuth and change creation.
     justification: Validate ServiceNow automation from Ansible, for testing.
     implementation_plan: Run the create_change role and verify the CHG number.
-    risk_impact_analysis: Low risk; non-production PDI instance.
+    risk_impact_analysis: Low risk; non-production instance.
     test_plan: Confirm the change record exists and fields are populated.
     backout_plan: Cancel or delete the example change request.
     u_outage_required: true
