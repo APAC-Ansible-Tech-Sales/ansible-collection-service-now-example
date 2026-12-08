@@ -18,13 +18,15 @@
     # --- AAP job context (normally injected by the controller) ---
     awx_job_id: "69"
     # awx_workflow_job_id: "100"
+    awx_user_first_name: Change
+    awx_user_last_name: Manager
 
     # --- Change to update (normally inherited from create_change / set_stats) ---
-    change_record: CHG0030012
+    change_record: CHG0030014
     chg_model: normal
 
     # --- implement: set work_start and move to implement ---
-    update_type: review
+    update_type: notes
     # work_start_time: "2026-12-08 01:00:00"
     # update_change_local_tz: Pacific/Auckland
 
