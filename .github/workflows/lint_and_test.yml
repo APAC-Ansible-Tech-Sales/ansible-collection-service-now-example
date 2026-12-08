@@ -8,5 +8,3 @@ on:
 jobs:
   lint_and_test:
     uses: ./.github/workflows/template_lint_and_test.yml
-    secrets:
-      MOLECULE_CLIENT_SECRET: ${{ secrets.MOLECULE_CLIENT_SECRET }}
