@@ -1,0 +1,27 @@
+---
+- name: Normalize report fields
+  ansible.builtin.set_fact:
+    close_change_report:
+      change_record: "{{ change_record }}"
+      change_record_url: "{{ close_change_record_url }}"
+      change_state: "{{ close_change_state }}"
+      close_code: "{{ close_code | lower }}"
+      close_notes: "{{ close_notes }}"
+      work_end: "{{ work_end }}"
+      job_run_url: "{{ job_run_url }}"
+      workflow_job_run_url: "{{ workflow_job_run_url }}"
+  changed_when: false
+
+- name: Publish close report stats for workflow inheritance
+  ansible.builtin.set_stats:
+    data: "{{ close_change_report }}"
+  changed_when: false
+
+- name: Show close report
+  ansible.builtin.debug:
+    msg: >-
+      Change order: {{ close_change_report.change_record }}
+      | State: {{ close_change_report.change_state }}
+      | Close code: {{ close_change_report.close_code }}
+      | Work end: {{ close_change_report.work_end }}
+      | Link: {{ close_change_report.change_record_url }}

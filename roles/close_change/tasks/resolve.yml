@@ -1,0 +1,50 @@
+---
+# Look up by number, then pick the matching type (inactive/closed duplicates included).
+- name: Look up change requests by number
+  servicenow.itsm.change_request_info:
+    instance:
+      host: "{{ servicenow_instance }}"
+      access_token: "{{ servicenow_access_token }}"
+    sysparm_query: "number={{ change_record }}"
+  register: close_change_lookup
+  no_log: "{{ hide_logs }}"
+  changed_when: false
+
+- name: Select the change matching chg_model
+  ansible.builtin.set_fact:
+    close_change_matches: >-
+      {{
+        close_change_lookup.records | default([])
+        | selectattr('type', 'defined')
+        | selectattr('type', 'equalto', chg_model | lower)
+        | list
+      }}
+  changed_when: false
+
+- name: Require exactly one usable change for the given number and model
+  vars:
+    close_change_match_count: "{{ close_change_matches | length }}"
+    close_change_match_state: "{{ close_change_matches[0].state | default('') if (close_change_matches | length > 0) else '' }}"
+  ansible.builtin.assert:
+    that:
+      - close_change_match_count | int == 1
+      - close_change_matches[0].sys_id | default('') | length > 0
+      - (close_change_match_state | lower) not in (close_change_fail_states | map('lower') | list)
+    fail_msg: >-
+      {% if (close_change_match_count | int == 1)
+         and (close_change_match_state | lower) in (close_change_fail_states | map('lower') | list) -%}
+      Change record {{ change_record }} is in state '{{ close_change_match_state }}'.
+      Closed or canceled changes cannot be closed again.
+      {%- else -%}
+      Expected exactly one change for {{ change_record }} with chg_model
+      '{{ chg_model | lower }}',
+      found {{ close_change_match_count }}
+      ({{ close_change_lookup.records | default([]) | length }} total for that number).
+      {%- endif %}
+
+- name: Capture change identifiers
+  ansible.builtin.set_fact:
+    close_change_sys_id: "{{ close_change_matches[0].sys_id }}"
+    close_change_state: "{{ close_change_matches[0].state | default('') }}"
+    close_change_record_url: "{{ servicenow_instance | regex_replace('/$', '') }}/nav_to.do?uri=change_request.do?sys_id={{ close_change_matches[0].sys_id }}"
+  changed_when: false

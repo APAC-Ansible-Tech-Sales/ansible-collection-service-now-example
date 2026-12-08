@@ -15,7 +15,7 @@
 
     # --- Change to query (normally inherited from create_change / set_stats) ---
     change_record: CHG0030012
-    change_type: normal
+    chg_model: normal
     desired_state: scheduled
 
     # --- Optional query overrides ---

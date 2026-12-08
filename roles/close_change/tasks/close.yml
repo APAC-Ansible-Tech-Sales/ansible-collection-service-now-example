@@ -1,0 +1,24 @@
+---
+# close_code values match servicenow.itsm choices, so close via the module.
+- name: Close change record in ServiceNow
+  servicenow.itsm.change_request:
+    instance:
+      host: "{{ servicenow_instance }}"
+      access_token: "{{ servicenow_access_token }}"
+    state: closed
+    sys_id: "{{ close_change_sys_id }}"
+    close_code: "{{ close_code | lower }}"
+    close_notes: "{{ close_change_close_notes }}"
+    other:
+      work_end: "{{ work_end }}"
+  register: close_change_result
+  no_log: "{{ hide_logs }}"
+  failed_when: >-
+    close_change_result.record is not defined
+    or close_change_result.record.sys_id | default('') != close_change_sys_id
+  changed_when: true
+
+- name: Capture closed change state
+  ansible.builtin.set_fact:
+    close_change_state: "{{ close_change_result.record.state | default('closed') }}"
+  changed_when: false

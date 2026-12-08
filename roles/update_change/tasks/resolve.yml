@@ -10,18 +10,18 @@
   no_log: "{{ hide_logs }}"
   changed_when: false
 
-- name: Select the change matching change_type
+- name: Select the change matching chg_model
   ansible.builtin.set_fact:
     update_change_matches: >-
       {{
         update_change_lookup.records | default([])
         | selectattr('type', 'defined')
-        | selectattr('type', 'equalto', change_type | lower)
+        | selectattr('type', 'equalto', chg_model | lower)
         | list
       }}
   changed_when: false
 
-- name: Require exactly one usable change for the given number and type
+- name: Require exactly one usable change for the given number and model
   vars:
     update_change_match_count: "{{ update_change_matches | length }}"
     update_change_match_state: "{{ update_change_matches[0].state | default('') if (update_change_matches | length > 0) else '' }}"
@@ -36,8 +36,8 @@
       Change record {{ change_record }} is in state '{{ update_change_match_state }}'.
       Closed or canceled changes cannot be updated.
       {%- else -%}
-      Expected exactly one change for {{ change_record }} with type
-      '{{ change_type | lower }}',
+      Expected exactly one change for {{ change_record }} with chg_model
+      '{{ chg_model | lower }}',
       found {{ update_change_match_count }}
       ({{ update_change_lookup.records | default([]) | length }} total for that number).
       {%- endif %}

@@ -1,5 +1,5 @@
 ---
-# Example exercise of update_change against a ServiceNow PDI.
+# Example exercise of update_change against a ServiceNow.
 #
 # Secrets are embedded for local testing only — do not commit or share this file.
 # Requires CONTROLLER_HOST in the environment for job deep-links, e.g.:
@@ -21,7 +21,7 @@
 
     # --- Change to update (normally inherited from create_change / set_stats) ---
     change_record: CHG0030012
-    change_type: normal
+    chg_model: normal
 
     # --- implement: set work_start and move to implement ---
     update_type: review

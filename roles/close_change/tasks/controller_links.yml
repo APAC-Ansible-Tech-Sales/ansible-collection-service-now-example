@@ -1,0 +1,13 @@
+---
+# Shared helper: build AAP job deep-links used in ServiceNow fields/stats.
+- name: Build controller deep-links
+  ansible.builtin.set_fact:
+    controller_host: "{{ lookup('ansible.builtin.env', 'CONTROLLER_HOST') | regex_replace('/$', '') }}"
+    job_run_url: "{{ lookup('ansible.builtin.env', 'CONTROLLER_HOST') | regex_replace('/$', '') }}/execution/jobs/playbook/{{ awx_job_id }}/details"
+    workflow_job_run_url: >-
+      {{
+        (lookup('ansible.builtin.env', 'CONTROLLER_HOST') | regex_replace('/$', '') ~ '/execution/jobs/workflow/' ~ awx_workflow_job_id ~ '/output')
+        if (awx_workflow_job_id | default('') | length > 0)
+        else 'None'
+      }}
+  changed_when: false

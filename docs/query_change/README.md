@@ -2,7 +2,7 @@
 
 Waits for a ServiceNow change request to reach a desired state before implementation continues.
 
-The role authenticates via `get_oauth_token`, finds the change by number and type (so duplicate CHG numbers, including inactive closed ones, are disambiguated), then queries by `sys_id` until the state is `scheduled`, `implement`, or `review`. After that, it checks that the current UTC time falls inside the change window on the record.
+The role authenticates via `get_oauth_token`, finds the change by number and `chg_model` (so duplicate CHG numbers, including inactive closed ones, are disambiguated), then queries by `sys_id` until the state is `scheduled`, `implement`, or `review`. After that, it checks that the current UTC time falls inside the change window on the record.
 
 ## Behaviour
 
@@ -14,4 +14,4 @@ The role authenticates via `get_oauth_token`, finds the change by number and typ
 
 ## Usage
 
-Typically run after `create_change` in a workflow. Pass the change number (often from `set_stats` / `change_record`), the change type used to select the correct duplicate, and the state you need before implementation.
+Typically run after `create_change` in a workflow. Pass the change number (often from `set_stats` / `change_record`), the `chg_model` used to select the correct duplicate (`standard`, `normal`, or `emergency`), and the state you need before implementation.

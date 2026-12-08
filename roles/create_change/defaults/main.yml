@@ -11,6 +11,12 @@ create_change_datetime_fmt: "%Y-%m-%d %H:%M:%S"
 # Existing change numbers must look like CHG1234567.
 create_change_number_pattern: '^CHG[0-9]{7}$'
 
+# Allowed values for chg_model.
+create_change_allowed_chg_models:
+  - standard
+  - normal
+  - emergency
+
 # Existing changes in these states are left unchanged (role succeeds without updating).
 # Values match servicenow.itsm change_request state labels.
 create_change_skip_update_states:

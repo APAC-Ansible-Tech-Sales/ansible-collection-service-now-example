@@ -5,12 +5,20 @@
       - servicenow_instance is defined and servicenow_instance | string | length > 0
       - servicenow_access_token is defined and servicenow_access_token | string | length > 0
       - change_record is defined and change_record | string | length > 0
-      - change_type is defined and change_type | string | length > 0
+      - chg_model is defined and chg_model | string | length > 0
       - update_type is defined and update_type | string | length > 0
       - update_change_local_tz is defined and update_change_local_tz | string | length > 0
       - update_change_datetime_fmt is defined and update_change_datetime_fmt | string | length > 0
       - update_change_review_note is defined and update_change_review_note | string | length > 0
     fail_msg: "All required inputs must be defined and non-empty."
+
+- name: Require chg_model to be an allowed value
+  ansible.builtin.assert:
+    that:
+      - (chg_model | lower) in (update_change_allowed_chg_models | map('lower') | list)
+    fail_msg: >-
+      chg_model '{{ chg_model }}' is not allowed.
+      Use one of: {{ update_change_allowed_chg_models | join(', ') }}.
 
 - name: Require update_type to be an allowed value
   ansible.builtin.assert:

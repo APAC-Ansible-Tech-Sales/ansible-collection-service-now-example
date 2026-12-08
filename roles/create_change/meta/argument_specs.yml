@@ -80,7 +80,11 @@ argument_specs:
       chg_model:
         type: str
         required: true
-        description: ServiceNow change model.
+        choices:
+          - standard
+          - normal
+          - emergency
+        description: ServiceNow change model. Must be one of standard, normal, or emergency.
       assignment_group:
         type: str
         required: true

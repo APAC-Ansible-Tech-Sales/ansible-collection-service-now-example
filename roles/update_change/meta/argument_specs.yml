@@ -3,7 +3,7 @@ argument_specs:
   main:
     short_description: Update a ServiceNow change to implement or review.
     description:
-      - Resolves a change by number and type, then either moves it to implement
+      - Resolves a change by number and chg_model, then either moves it to implement
         with work_start, moves it to review with an automated note, or writes
         custom work notes only.
       - When work_notes is set, the role updates notes and skips implement/review.
@@ -49,12 +49,17 @@ argument_specs:
         type: str
         required: true
         description: Change request number to update (for example CHG0030008).
-      change_type:
+      chg_model:
         type: str
         required: true
+        choices:
+          - standard
+          - normal
+          - emergency
         description: >-
-          ServiceNow change type used only to select the correct record when
-          duplicate numbers exist. The role does not update this field.
+          ServiceNow change model used only to select the correct record when
+          duplicate numbers exist. Must be one of standard, normal, or emergency.
+          The role does not update this field.
       update_type:
         type: str
         required: true

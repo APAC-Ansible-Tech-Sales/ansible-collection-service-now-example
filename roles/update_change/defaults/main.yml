@@ -8,6 +8,12 @@ update_change_datetime_fmt: "%Y-%m-%d %H:%M:%S"
 # Timezone used when work_start_time defaults to "now".
 update_change_local_tz: Pacific/Auckland
 
+# Allowed values for chg_model.
+update_change_allowed_chg_models:
+  - standard
+  - normal
+  - emergency
+
 update_change_allowed_update_types:
   - implement
   - review

@@ -1,0 +1,84 @@
+---
+argument_specs:
+  main:
+    short_description: Close a ServiceNow change request with a caller-supplied close_code.
+    description:
+      - Resolves a change by number and chg_model, then closes it.
+      - Requires close_code of successful, successful_issues, or unsuccessful.
+      - Sets work_end to the current time in close_change_local_tz and writes close
+        notes that include AAP job links.
+      - Fails when the change is already Closed or Canceled.
+      - Depends on get_oauth_token, which runs first and sets servicenow_access_token
+        from client credentials.
+      - Requires the CONTROLLER_HOST environment variable and awx_job_id.
+    options:
+      servicenow_instance:
+        type: str
+        required: true
+        description: ServiceNow instance URL.
+      servicenow_client_id:
+        type: str
+        required: true
+        description: OAuth client ID used by the get_oauth_token dependency.
+      servicenow_client_secret:
+        type: str
+        required: true
+        description: OAuth client secret used by the get_oauth_token dependency.
+      awx_job_id:
+        type: str
+        required: true
+        description: Current job ID. Injected by automation controller as awx_job_id.
+      awx_workflow_job_id:
+        type: str
+        required: false
+        description: >-
+          Current workflow job ID when launched from a workflow. Injected by
+          automation controller.
+      awx_user_first_name:
+        type: str
+        required: true
+        description: >-
+          First name of the controller user who started the job.
+          Injected by automation controller; unavailable for callback/scheduled jobs
+          The user must exist in ServiceNow as a user with the same first.
+      awx_user_last_name:
+        type: str
+        required: true
+        description: >-
+          Last name of the controller user who started the job.
+          Injected by automation controller; unavailable for callback/scheduled jobs
+          The user must exist in ServiceNow as a user with the same last name.
+      change_record:
+        type: str
+        required: true
+        description: Change request number to close (for example CHG0030008).
+      chg_model:
+        type: str
+        required: true
+        choices:
+          - standard
+          - normal
+          - emergency
+        description: >-
+          ServiceNow change model used only to select the correct record when
+          duplicate numbers exist. Must be one of standard, normal, or emergency.
+      close_code:
+        type: str
+        required: true
+        description: >-
+          Closure outcome. Must be one of successful, successful_issues, or unsuccessful.
+      close_change_local_tz:
+        type: str
+        required: false
+        default: Pacific/Auckland
+        description: Timezone used when writing work_end.
+      close_change_datetime_fmt:
+        type: str
+        required: false
+        default: "%Y-%m-%d %H:%M:%S"
+        description: Datetime format used for work_end.
+      hide_logs:
+        type: bool
+        required: false
+        default: true
+        description: When true, suppress task logs that may contain tokens or change payloads.

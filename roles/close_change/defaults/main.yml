@@ -1,0 +1,32 @@
+---
+# Suppress task output that may contain tokens or change payloads.
+hide_logs: true
+
+# Datetime format for work_end.
+close_change_datetime_fmt: "%Y-%m-%d %H:%M:%S"
+
+# Timezone used when writing work_end.
+close_change_local_tz: Pacific/Auckland
+
+# Allowed values for chg_model.
+close_change_allowed_chg_models:
+  - standard
+  - normal
+  - emergency
+
+# Allowed close_code values (servicenow.itsm labels).
+close_change_allowed_close_codes:
+  - successful
+  - successful_issues
+  - unsuccessful
+
+# Default close note text keyed by close_code.
+close_change_notes_by_code:
+  successful: "Change completed successfully via AAP Job."
+  successful_issues: "Change completed with issues via AAP Job."
+  unsuccessful: "Change completed unsuccessfully via AAP Job."
+
+# Changes in these states cannot be closed again.
+close_change_fail_states:
+  - closed
+  - canceled

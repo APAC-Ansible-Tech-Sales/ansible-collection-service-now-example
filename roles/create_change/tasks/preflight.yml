@@ -31,6 +31,14 @@
       - change_window_days is defined and change_window_days | string | length > 0
     fail_msg: "All required inputs must be defined and non-empty."
 
+- name: Require chg_model to be an allowed value
+  ansible.builtin.assert:
+    that:
+      - (chg_model | lower) in (create_change_allowed_chg_models | map('lower') | list)
+    fail_msg: >-
+      chg_model '{{ chg_model }}' is not allowed.
+      Use one of: {{ create_change_allowed_chg_models | join(', ') }}.
+
 - name: Reject relaunches that omit an existing change number
   when:
     - awx_job_launch_type == 'relaunch'

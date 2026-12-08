@@ -5,19 +5,19 @@
       - servicenow_instance is defined and servicenow_instance | string | length > 0
       - servicenow_access_token is defined and servicenow_access_token | string | length > 0
       - change_record is defined and change_record | string | length > 0
-      - change_type is defined and change_type | string | length > 0
+      - chg_model is defined and chg_model | string | length > 0
       - desired_state is defined and desired_state | string | length > 0
       - query_change_retries is defined
       - query_change_delay is defined
     fail_msg: "All required inputs must be defined and non-empty."
 
-- name: Require change_type to be an allowed value
+- name: Require chg_model to be an allowed value
   ansible.builtin.assert:
     that:
-      - (change_type | lower) in (query_change_allowed_types | map('lower') | list)
+      - (chg_model | lower) in (query_change_allowed_chg_models | map('lower') | list)
     fail_msg: >-
-      change_type '{{ change_type }}' is not allowed.
-      Use one of: {{ query_change_allowed_types | join(', ') }}.
+      chg_model '{{ chg_model }}' is not allowed.
+      Use one of: {{ query_change_allowed_chg_models | join(', ') }}.
 
 - name: Require desired_state to be an allowed value
   ansible.builtin.assert:

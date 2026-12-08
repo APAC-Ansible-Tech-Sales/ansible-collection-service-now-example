@@ -1,0 +1,35 @@
+---
+# Example exercise of close_change against a ServiceNow PDI.
+#
+# Secrets are embedded for local testing only — do not commit or share this file.
+# Requires CONTROLLER_HOST in the environment for job deep-links, e.g.:
+#   CONTROLLER_HOST=https://controller.example.local ansible-playbook -i inventory test.yml
+#
+- name: Exercise close_change role
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    # --- ServiceNow OAuth ---
+    servicenow_instance: https://dev498994.service-now.com
+    servicenow_client_id: ""
+    servicenow_client_secret: ''
+
+    # --- AAP job context (normally injected by the controller) ---
+    awx_job_id: "69"
+    # awx_workflow_job_id: "100"
+    awx_user_first_name: Change
+    awx_user_last_name: Manager
+
+    # --- Change to close (normally inherited from create_change / set_stats) ---
+    change_record: CHG0030012
+    chg_model: normal
+
+    # --- Closure outcome ---
+    close_code: successful
+    # close_code: successful_issues
+    # close_code: unsuccessful
+
+  roles:
+    # get_oauth_token runs first via close_change meta dependencies
+    - role: close_change

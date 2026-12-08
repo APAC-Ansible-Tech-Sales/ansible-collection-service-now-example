@@ -3,7 +3,7 @@ argument_specs:
   main:
     short_description: Query a ServiceNow change until it reaches a desired state.
     description:
-      - Looks up changes by number, selects the record whose type matches change_type
+      - Looks up changes by number, selects the record whose type matches chg_model
         (so inactive/closed duplicates are still found), then queries by sys_id until
         it reaches desired_state (scheduled, implement, or review), or until retries
         are exhausted.
@@ -29,12 +29,16 @@ argument_specs:
         type: str
         required: true
         description: Change request number to query (for example CHG0030008).
-      change_type:
+      chg_model:
         type: str
         required: true
+        choices:
+          - standard
+          - normal
+          - emergency
         description: >-
-          ServiceNow change type used to select the correct record when duplicate
-          numbers exist (normal, standard, or emergency).
+          ServiceNow change model used to select the correct record when duplicate
+          numbers exist. Must be one of standard, normal, or emergency.
       desired_state:
         type: str
         required: true

@@ -1,0 +1,16 @@
+---
+- name: Resolve work_end in the configured local timezone
+  ansible.builtin.set_fact:
+    work_end: "{{ '' | sn_now(close_change_local_tz, close_change_datetime_fmt) }}"
+    close_notes: "{{ close_change_notes_by_code[close_code | lower] }}"
+  changed_when: false
+
+- name: Compose final close notes
+  ansible.builtin.set_fact:
+    close_change_close_notes: |
+      {{ close_notes }}
+      Triggered by: {{ awx_user_first_name }} {{ awx_user_last_name }}
+      Refer to the following Job URLs for the detailed deployment and post-deployment testing results:
+       - Job URL: {{ job_run_url }}
+       - Workflow Job URL: {{ workflow_job_run_url }}
+  changed_when: false
