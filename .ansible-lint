@@ -20,11 +20,10 @@ strict: false
 verbosity: 1
 
 # Mock modules or roles in order to pass ansible-playbook --syntax-check
-# mock_modules:
-#   - zuul_return
-#   # note the foo.bar is invalid as being neither a module or a collection
-#   - fake_namespace.fake_collection.fake_module
-#   - fake_namespace.fake_collection.fake_module.fake_submodule
+# (offline CI cannot install collections/requirements.yml)
+mock_modules:
+  - servicenow.itsm.change_request
+  - servicenow.itsm.change_request_info
 # mock_roles:
 #   - mocked_role
 #   - author.role_name # old standalone galaxy role

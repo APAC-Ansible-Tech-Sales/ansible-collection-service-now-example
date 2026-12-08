@@ -2,9 +2,6 @@
 name: Lint and Test Template
 on:
   workflow_call:
-    secrets:
-      MOLECULE_CLIENT_SECRET:
-        required: true
 
 jobs:
   lint:
