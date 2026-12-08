@@ -1,0 +1,8 @@
+---
+- name: Update a ServiceNow change to implement, review, or notes
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  roles:
+    - role: update_change

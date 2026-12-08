@@ -1,0 +1,8 @@
+---
+- name: Close a ServiceNow change request
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  roles:
+    - role: close_change

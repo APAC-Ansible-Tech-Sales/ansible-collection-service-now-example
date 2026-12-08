@@ -1,0 +1,8 @@
+---
+- name: Create or reuse a ServiceNow change request
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  roles:
+    - role: create_change

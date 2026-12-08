@@ -46,4 +46,4 @@
   ansible.builtin.fail:
     msg: >-
       This job was relaunched and the parent change number cannot be resolved
-      automatically. Start a fresh job and pass existing_change_record.
+      automatically. Start a fresh run and pass existing_change_record.

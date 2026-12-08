@@ -1,0 +1,8 @@
+---
+- name: Query a ServiceNow change until it reaches a desired state
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  roles:
+    - role: query_change
