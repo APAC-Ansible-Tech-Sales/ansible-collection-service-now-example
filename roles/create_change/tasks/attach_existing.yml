@@ -1,44 +1,56 @@
 ---
-# Query by number + active=true so inactive duplicate CHG numbers are ignored.
-- name: Look up active change request by number
+# Look up by number, then pick the matching type (inactive/closed duplicates included).
+- name: Look up change requests by number
   servicenow.itsm.change_request_info:
     instance:
       host: "{{ servicenow_instance }}"
       access_token: "{{ servicenow_access_token }}"
-    query:
-      - number: "= {{ existing_change_record }}"
-        active: "= true"
+    sysparm_query: "number={{ existing_change_record }}"
   register: create_change_lookup
   no_log: "{{ hide_logs }}"
   changed_when: false
 
-- name: Require exactly one active change for the given number
+- name: Select the change matching chg_model
+  ansible.builtin.set_fact:
+    create_change_matches: >-
+      {{
+        create_change_lookup.records | default([])
+        | selectattr('type', 'defined')
+        | selectattr('type', 'equalto', chg_model | lower)
+        | list
+      }}
+  changed_when: false
+
+- name: Require exactly one usable change for the given number and model
+  vars:
+    create_change_match_count: "{{ create_change_matches | length }}"
+    create_change_match_state: "{{ create_change_matches[0].state | default('') if (create_change_matches | length > 0) else '' }}"
   ansible.builtin.assert:
     that:
-      - create_change_lookup.records | default([]) | length == 1
-      - create_change_lookup.records[0].sys_id | default('') | length > 0
+      - create_change_match_count | int == 1
+      - create_change_matches[0].sys_id | default('') | length > 0
+      - (create_change_match_state | lower) not in (create_change_fail_states | map('lower') | list)
     fail_msg: >-
-      Expected exactly one active change for {{ existing_change_record }},
-      found {{ create_change_lookup.records | default([]) | length }}.
-      Inactive duplicates are ignored; clean up extra active records if needed.
+      {% if (create_change_match_count | int == 1)
+         and (create_change_match_state | lower) in (create_change_fail_states | map('lower') | list) -%}
+      Change record {{ existing_change_record }} is in state '{{ create_change_match_state }}'.
+      Closed or canceled changes cannot be reused or updated.
+      {%- else -%}
+      Expected exactly one change for {{ existing_change_record }} with chg_model
+      '{{ chg_model | lower }}',
+      found {{ create_change_match_count }}
+      ({{ create_change_lookup.records | default([]) | length }} total for that number).
+      {%- endif %}
 
 - name: Capture existing change identifiers and current record
   ansible.builtin.set_fact:
-    change_record: "{{ create_change_lookup.records[0].number }}"
-    change_record_sys_id: "{{ create_change_lookup.records[0].sys_id }}"
-    change_state: "{{ create_change_lookup.records[0].state | default('n/a') }}"
-    create_change_existing_state: "{{ create_change_lookup.records[0].state | default('') | lower }}"
-    start_date: "{{ create_change_lookup.records[0].start_date | default('n/a') }}"
-    end_date: "{{ create_change_lookup.records[0].end_date | default('n/a') }}"
+    change_record: "{{ create_change_matches[0].number }}"
+    change_record_sys_id: "{{ create_change_matches[0].sys_id }}"
+    change_state: "{{ create_change_matches[0].state | default('n/a') }}"
+    create_change_existing_state: "{{ create_change_matches[0].state | default('') | lower }}"
+    start_date: "{{ create_change_matches[0].start_date | default('n/a') }}"
+    end_date: "{{ create_change_matches[0].end_date | default('n/a') }}"
   changed_when: false
-
-- name: Fail when the existing change is closed or canceled
-  when: create_change_existing_state in (create_change_fail_states | map('lower') | list)
-  ansible.builtin.fail:
-    msg: >-
-      Cannot continue with change {{ change_record }} because it is in state
-      '{{ create_change_lookup.records[0].state }}'.
-      Closed or canceled changes cannot be reused or updated.
 
 - name: Skip further updates when the existing change has progressed past New
   when: create_change_existing_state in (create_change_skip_update_states | map('lower') | list)
@@ -46,7 +58,7 @@
     - name: Note that the existing change will not be updated
       ansible.builtin.debug:
         msg: >-
-          Change {{ change_record }} is in state '{{ create_change_lookup.records[0].state }}'.
+          Change {{ change_record }} is in state '{{ create_change_matches[0].state }}'.
           Further updates will not be applied. Re-runs are allowed while the change remains
           in Assess, Authorize, Scheduled, Implement, or Review.
 

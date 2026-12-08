@@ -16,7 +16,14 @@ Per-role behaviour notes live under `docs/<role>/README.md`.
 
 ### Change Management
 
-Install the Change Management plugins on the instance. Exact behaviour still depends on how change models and approvals are configured locally. For unattended automation, standard changes usually need approval bypassed (or pre-approved); otherwise the workflow cannot progress past authorize on its own.
+Install the Change Management plugins on the instance. Exact behaviour still depends on how change models and approvals are configured locally.
+
+After `create_change` opens a record in **New**, something must move it to **Scheduled** before `query_change` / `update_change` can continue:
+
+- **Manual** — progress the change model in ServiceNow: New → Assess → Authorize → Scheduled.
+- **Automated** — configure the change model to bypass approvals so a new change goes straight to Scheduled after creation.
+
+Without one of those paths, the AAP workflow will wait (or fail) while the change remains stuck before Scheduled.
 
 ### Create an OAuth application
 

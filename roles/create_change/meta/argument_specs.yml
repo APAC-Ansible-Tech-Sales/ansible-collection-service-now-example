@@ -5,8 +5,8 @@ argument_specs:
     description:
       - Validates inputs, plans a UTC maintenance window in local time zone policy terms,
         then either reuses an existing change number or creates a new change request.
-      - When existing_change_record is set, the role looks up that active change and updates it to match the current variables
-        only while it remains New; otherwise it opens a new change request.
+      - When existing_change_record is set, the role looks up that change by number and chg_model and updates it to match
+        the current variables only while it remains New; otherwise it opens a new change request.
       - If an existing change is in Assess, Authorize, Scheduled, Implement, or Review, the role skips updates and succeeds.
       - If an existing change is Closed or Canceled, the role fails.
       - Depends on get_oauth_token, which runs first and sets servicenow_access_token from client credentials.
