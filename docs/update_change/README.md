@@ -6,7 +6,7 @@ The role authenticates via `get_oauth_token`, finds the change by number and `ch
 
 ## Behaviour
 
-- **Implement** — sets `work_start` (local now by default; leaves an existing timestamp alone), stores the AAP workflow/job URL, and moves the change to implement.
+- **Implement** — sets `work_start` (local now by default; leaves an existing timestamp alone), stores the AAP workflow/job URL, writes a work note with the actor and AAP job URLs, and moves the change to implement.
 - **Already Implement** — skips implement updates when the change is already in that state (safe re-runs).
 - **Review** — moves the change to review and writes the review work note; does not set `work_start`.
 - **Notes** — writes caller-supplied work notes without changing state or `work_start`.

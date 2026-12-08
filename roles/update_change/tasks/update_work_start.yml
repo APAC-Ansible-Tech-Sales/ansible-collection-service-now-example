@@ -4,9 +4,12 @@
     that:
       - lookup('ansible.builtin.env', 'CONTROLLER_HOST') | length > 0
       - awx_job_id is defined and awx_job_id | string | length > 0
+      - awx_user_first_name is defined and awx_user_first_name | string | length > 0
+      - awx_user_last_name is defined and awx_user_last_name | string | length > 0
     fail_msg: >-
-      CONTROLLER_HOST and awx_job_id are required when update_type=implement so the
-      implement update can set the AAP workflow/job URL.
+      CONTROLLER_HOST, awx_job_id, awx_user_first_name, and awx_user_last_name are
+      required when update_type=implement so the implement update can set the AAP
+      workflow/job URL and record who started the job.
 
 - name: Resolve work_start_time to local now when unset
   ansible.builtin.set_fact:
@@ -64,7 +67,17 @@
       }}
   changed_when: false
 
-- name: Update work_start, workflow URL, and set state to implement
+- name: Compose implement work notes
+  ansible.builtin.set_fact:
+    update_change_implement_notes: |
+      Implementation started from Ansible Automation Platform.
+      Triggered by: {{ awx_user_first_name }} {{ awx_user_last_name }}
+      Refer to the following Job URLs for details:
+       - Job URL: {{ job_run_url }}
+       - Workflow Job URL: {{ workflow_job_run_url }}
+  changed_when: false
+
+- name: Update work_start, workflow URL, notes, and set state to implement
   servicenow.itsm.change_request:
     instance:
       host: "{{ servicenow_instance }}"
@@ -74,6 +87,7 @@
     other:
       work_start: "{{ update_change_work_start_payload }}"
       u_devops_tool_url: "{{ update_change_devops_tool_url }}"
+      work_notes: "{{ update_change_implement_notes }}"
   register: update_change_work_start_result
   no_log: "{{ hide_logs }}"
   failed_when: >-
@@ -85,6 +99,7 @@
   ansible.builtin.set_fact:
     update_change_work_start: "{{ update_change_work_start_result.record.work_start | default(update_change_work_start_payload) }}"
     update_change_work_start_updated: "{{ update_change_existing_work_start | string | length == 0 }}"
-    update_change_work_notes_updated: false
+    update_change_work_notes: "{{ update_change_implement_notes }}"
+    update_change_work_notes_updated: true
     update_change_state: "{{ update_change_work_start_result.record.state | default('implement') }}"
   changed_when: false

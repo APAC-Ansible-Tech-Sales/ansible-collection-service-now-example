@@ -8,8 +8,9 @@ argument_specs:
         custom work notes only.
       - When work_notes is set, the role updates notes and skips implement/review.
       - When update_type is implement, work_start_time defaults to the current time
-        in update_change_local_tz, the change state is set to implement, and
-        u_devops_tool_url is set to the AAP workflow URL (or job URL).
+        in update_change_local_tz, the change state is set to implement,
+        u_devops_tool_url is set to the AAP workflow URL (or job URL), and a work
+        note records the actor plus AAP job and workflow URLs.
       - If the change is already in implement, implement updates are skipped.
       - When update_type is review, the change is moved to review and
         update_change_review_note is written as a work note. work_start is not set.
@@ -18,8 +19,8 @@ argument_specs:
       - Fails when the change is Closed or Canceled.
       - Depends on get_oauth_token, which runs first and sets servicenow_access_token
         from client credentials.
-      - Requires the CONTROLLER_HOST environment variable and awx_job_id when
-        update_type is implement.
+      - Requires CONTROLLER_HOST, awx_job_id, awx_user_first_name, and
+        awx_user_last_name when update_type is implement.
     options:
       servicenow_instance:
         type: str
@@ -45,6 +46,18 @@ argument_specs:
         description: >-
           Current workflow job ID when launched from a workflow. Injected by
           automation controller. Used to build the preferred workflow deep-link.
+      awx_user_first_name:
+        type: str
+        required: false
+        description: >-
+          First name of the controller user who started the job.
+          Injected by automation controller. Required when update_type is implement.
+      awx_user_last_name:
+        type: str
+        required: false
+        description: >-
+          Last name of the controller user who started the job.
+          Injected by automation controller. Required when update_type is implement.
       change_record:
         type: str
         required: true
