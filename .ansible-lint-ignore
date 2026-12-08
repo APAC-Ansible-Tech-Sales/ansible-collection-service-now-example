@@ -1,1 +1,2 @@
----
+# Format: <path> <rule-id> [# optional comment]
+# Example: playbooks/create_change.yml name[missing]
