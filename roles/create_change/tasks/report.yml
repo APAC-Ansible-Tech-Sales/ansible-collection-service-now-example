@@ -5,7 +5,7 @@
       change_record: "{{ change_record }}"
       change_label: "{{ 'Existing change order' if (existing_change_record | default('') | length > 0) else 'Change order' }}"
       change_state: "{{ change_state | default('n/a') }}"
-      raised_by: "{{ awx_user_first_name | trim }} {{ awx_user_last_name | trim }}"
+      raised_by: "{{ awx_user_name | trim }}"
       job_run_url: "{{ job_run_url | default('n/a') }}"
       start_date: "{{ start_date | default('n/a') }}"
       end_date: "{{ end_date | default('n/a') }}"

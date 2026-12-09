@@ -34,7 +34,7 @@ Description: Update a ServiceNow change request work_start or work notes.
 - work_start on the record is not overwritten if it is already populated.
 - Fails when the change is Closed or Canceled.
 - Depends on get_oauth_token, which runs first and sets servicenow_access_token from client credentials.
-- Requires CONTROLLER_HOST, awx_job_id, awx_user_first_name, and awx_user_last_name when update_type is implement.
+- Requires CONTROLLER_HOST, awx_job_id, and awx_user_name when update_type is implement.
 
 
 **Options**:
@@ -90,22 +90,12 @@ Description: Update a ServiceNow change request work_start or work notes.
   
   
 
-  - **awx_user_first_name**
+  - **awx_user_name**
     - **Required**: False
     - **Type**: str
     - **Default**: none
   
-    - **Description**: First name of the controller user who started the job. Injected by automation controller. Required when update_type is implement.
-  
-  
-  
-
-  - **awx_user_last_name**
-    - **Required**: False
-    - **Type**: str
-    - **Default**: none
-  
-    - **Description**: Last name of the controller user who started the job. Injected by automation controller. Required when update_type is implement.
+    - **Description**: Username of the controller user who started the job. Injected by automation controller. Required when update_type is implement.
   
   
   
@@ -353,8 +343,7 @@ Description: Update a ServiceNow change request work_start or work notes.
     # --- AAP job context (normally injected by the controller) ---
     awx_job_id: "69"
     # awx_workflow_job_id: "100"
-    awx_user_first_name: Change
-    awx_user_last_name: Manager
+    awx_user_name: change.manager
 
     # --- Change to update (normally inherited from create_change / set_stats) ---
     change_record: CHG0030014

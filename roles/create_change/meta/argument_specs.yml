@@ -35,20 +35,13 @@ argument_specs:
         description: >-
           How the job was started (manual, relaunch, scheduled, etc.).
           Injected by the user. Relaunch without an existing change number fails.
-      awx_user_first_name:
+      awx_user_name:
         type: str
         required: true
         description: >-
-          First name of the controller user who started the job.
-          Injected by automation controller; unavailable for callback/scheduled jobs
-          The user must exist in ServiceNow as a user with the same first.
-      awx_user_last_name:
-        type: str
-        required: true
-        description: >-
-          Last name of the controller user who started the job.
-          Injected by automation controller; unavailable for callback/scheduled jobs
-          The user must exist in ServiceNow as a user with the same last name.
+          Username of the controller user who started the job.
+          Injected by automation controller; unavailable for callback/scheduled jobs.
+          The user must exist in ServiceNow with the same username.
       existing_change_record:
         type: str
         required: false

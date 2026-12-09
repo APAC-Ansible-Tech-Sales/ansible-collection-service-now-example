@@ -86,22 +86,12 @@ Description: Close a ServiceNow change request with a caller-supplied close_code
   
   
 
-  - **awx_user_first_name**
+  - **awx_user_name**
     - **Required**: True
     - **Type**: str
     - **Default**: none
   
-    - **Description**: First name of the controller user who started the job. Injected by automation controller; unavailable for callback/scheduled jobs The user must exist in ServiceNow as a user with the same first.
-  
-  
-  
-
-  - **awx_user_last_name**
-    - **Required**: True
-    - **Type**: str
-    - **Default**: none
-  
-    - **Description**: Last name of the controller user who started the job. Injected by automation controller; unavailable for callback/scheduled jobs The user must exist in ServiceNow as a user with the same last name.
+    - **Description**: Username of the controller user who started the job. Injected by automation controller; unavailable for callback/scheduled jobs. The user must exist in ServiceNow with the same username.
   
   
   
@@ -298,8 +288,7 @@ Description: Close a ServiceNow change request with a caller-supplied close_code
     # --- AAP job context (normally injected by the controller) ---
     awx_job_id: "69"
     # awx_workflow_job_id: "100"
-    awx_user_first_name: Change
-    awx_user_last_name: Manager
+    awx_user_name: change.manager
 
     # --- Change to close (normally inherited from create_change / set_stats) ---
     change_record: CHG0030014

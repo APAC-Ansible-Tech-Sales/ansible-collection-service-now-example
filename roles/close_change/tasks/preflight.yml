@@ -7,8 +7,7 @@
       - change_record is defined and change_record | string | length > 0
       - chg_model is defined and chg_model | string | length > 0
       - close_code is defined and close_code | string | length > 0
-      - awx_user_first_name is defined and awx_user_first_name | string | length > 0
-      - awx_user_last_name is defined and awx_user_last_name | string | length > 0
+      - awx_user_name is defined and awx_user_name | string | length > 0
       - awx_job_id is defined and awx_job_id | string | length > 0
       - lookup('ansible.builtin.env', 'CONTROLLER_HOST') | length > 0
       - close_change_datetime_fmt is defined and close_change_datetime_fmt | string | length > 0
