@@ -4,7 +4,7 @@
     update_change_report:
       change_record: "{{ change_record }}"
       change_state: "{{ update_change_state | default('n/a') }}"
-      update_type: "{{ update_type | lower }}"
+      last_update_type: "{{ update_type | lower }}"
       work_start_time: "{{ update_change_work_start | default(update_change_existing_work_start | default('n/a')) }}"
       work_start_updated: "{{ update_change_work_start_updated | default(false) | bool }}"
       work_notes_updated: "{{ update_change_work_notes_updated | default(false) | bool }}"
@@ -22,7 +22,7 @@
     msg: >-
       Change order: {{ update_change_report.change_record }}
       | State: {{ update_change_report.change_state }}
-      | Update: {{ update_change_report.update_type }}
+      | Update: {{ update_change_report.last_update_type }}
       | work_start_time: {{ update_change_report.work_start_time }}
       | work_start updated: {{ update_change_report.work_start_updated }}
       | work_notes updated: {{ update_change_report.work_notes_updated }}
