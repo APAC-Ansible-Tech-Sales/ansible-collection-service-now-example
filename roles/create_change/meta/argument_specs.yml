@@ -33,7 +33,7 @@ argument_specs:
         type: str
         required: true
         description: >-
-          How the job was started (manual, relaunch, scheduled, etc.).
+          How the job was started (manual, relaunch or scheduled).
           Injected by the user. Relaunch without an existing change number fails.
       awx_user_name:
         type: str
