@@ -26,7 +26,7 @@
     chg_model: normal
 
     # --- implement: set work_start and move to implement ---
-    update_type: notes
+    # update_type: implement
     # work_start_time: "2026-12-08 01:00:00"
     # update_change_local_tz: Pacific/Auckland
 
@@ -35,6 +35,7 @@
     # update_change_review_note: "Ready for review"
 
     # --- Or notes only (skips implement/review) ---
+    update_type: notes
     work_notes: "Patch job started from AAP. The automation ran successfully."
 
   roles:
