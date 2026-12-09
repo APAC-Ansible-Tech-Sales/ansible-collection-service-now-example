@@ -70,9 +70,14 @@ argument_specs:
       update_type:
         type: str
         required: true
+        choices:
+          - implement
+          - review
+          - notes
         description: >-
-          Target path. Use implement to set work_start and move to implement, or
-          review to move to review with update_change_review_note. Or notes to write work notes only.
+          Target path. Must be one of implement, review, or notes.
+          Use implement to set work_start and move to implement, review to move
+          to review with update_change_review_note, or notes to write work notes only.
       work_start_time:
         type: str
         required: false
