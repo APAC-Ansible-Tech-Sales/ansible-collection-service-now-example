@@ -7,7 +7,7 @@
     workflow_job_run_url: >-
       {{
         (lookup('ansible.builtin.env', 'CONTROLLER_HOST') | regex_replace('/$', '') ~ '/execution/jobs/workflow/' ~ awx_workflow_job_id ~ '/output')
-        if (awx_workflow_job_id | default('') | length > 0)
+        if (awx_workflow_job_id | default('') | string | length > 0)
         else 'None'
       }}
   changed_when: false
