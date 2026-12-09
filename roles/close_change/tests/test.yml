@@ -30,6 +30,9 @@
     # close_code: successful_issues
     # close_code: unsuccessful
 
+    # --- Closure notes ---
+    close_change_close_notes: "Patch job completed from AAP. The automation ran successfully."
+
   roles:
     # get_oauth_token runs first via close_change meta dependencies
     - role: close_change
