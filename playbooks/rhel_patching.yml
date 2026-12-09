@@ -1,0 +1,10 @@
+---
+- name: RHEL patching
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+    - name: Patching RHEL
+      ansible.builtin.debug:
+        msg: "Patching RHEL"
