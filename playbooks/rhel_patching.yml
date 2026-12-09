@@ -10,5 +10,4 @@
         msg: "Patching RHEL"
     - name: Debug
       ansible.builtin.debug:
-        msg: |
-          lookup('ansible.builtin.env', 'CONTROLLER_HOST')
+        msg: "{{ lookup('ansible.builtin.env', 'CONTROLLER_HOST') }}"
