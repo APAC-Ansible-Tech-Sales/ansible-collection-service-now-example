@@ -1,4 +1,5 @@
 ---
+# This is a dummy playbook to test Service Now change roles.
 - name: RHEL patching
   hosts: localhost
   connection: local
