@@ -8,7 +8,7 @@
 Role belongs to adoption_architects/service_now
 Namespace - adoption_architects
 Collection - service_now
-Version - 1.0.4
+Version - 1.0.5
 Repository - https://github.com/APAC-Ansible-Tech-Sales/ansible-collection-service-now-example
 ```
 
