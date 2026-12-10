@@ -8,7 +8,7 @@
 Role belongs to adoption_architects/service_now
 Namespace - adoption_architects
 Collection - service_now
-Version - 1.0.3
+Version - 1.0.4
 Repository - https://github.com/APAC-Ansible-Tech-Sales/ansible-collection-service-now-example
 ```
 
@@ -81,7 +81,7 @@ Description: Open or reuse a ServiceNow change request from Ansible Automation P
     - **Type**: str
     - **Default**: none
   
-    - **Description**: How the job was started (manual, relaunch, scheduled, etc.). Injected by the user. Relaunch without an existing change number fails.
+    - **Description**: How the job was started (manual, relaunch or scheduled). Injected by the user. Relaunch without an existing change number fails.
   
   
   

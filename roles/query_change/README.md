@@ -8,7 +8,7 @@
 Role belongs to adoption_architects/service_now
 Namespace - adoption_architects
 Collection - service_now
-Version - 1.0.3
+Version - 1.0.4
 Repository - https://github.com/APAC-Ansible-Tech-Sales/ansible-collection-service-now-example
 ```
 
@@ -159,7 +159,7 @@ Description: Query a ServiceNow change until it reaches a desired state and is w
 | Var          | Type         | Value       |
 |--------------|--------------|-------------|
 | [hide_logs](https://github.com/APAC-Ansible-Tech-Sales/ansible-collection-service-now-example/blob/main/roles/query_change/defaults/main.yml#L3)   | bool | `True` |    
-| [query_change_retries](https://github.com/APAC-Ansible-Tech-Sales/ansible-collection-service-now-example/blob/main/roles/query_change/defaults/main.yml#L6)   | int | `3` |    
+| [query_change_retries](https://github.com/APAC-Ansible-Tech-Sales/ansible-collection-service-now-example/blob/main/roles/query_change/defaults/main.yml#L6)   | int | `6` |    
 | [query_change_delay](https://github.com/APAC-Ansible-Tech-Sales/ansible-collection-service-now-example/blob/main/roles/query_change/defaults/main.yml#L7)   | int | `8` |    
 | [query_change_datetime_fmt](https://github.com/APAC-Ansible-Tech-Sales/ansible-collection-service-now-example/blob/main/roles/query_change/defaults/main.yml#L10)   | str | `%Y-%m-%d %H:%M:%S` |    
 | [query_change_allowed_chg_models](https://github.com/APAC-Ansible-Tech-Sales/ansible-collection-service-now-example/blob/main/roles/query_change/defaults/main.yml#L13)   | list | `[]` |    

@@ -8,7 +8,7 @@
 Role belongs to adoption_architects/service_now
 Namespace - adoption_architects
 Collection - service_now
-Version - 1.0.3
+Version - 1.0.4
 Repository - https://github.com/APAC-Ansible-Tech-Sales/ansible-collection-service-now-example
 ```
 
@@ -298,6 +298,9 @@ Description: Close a ServiceNow change request with a caller-supplied close_code
     close_code: successful
     # close_code: successful_issues
     # close_code: unsuccessful
+
+    # --- Closure notes ---
+    close_change_close_notes: "Patch job completed from AAP. The automation ran successfully."
 
   roles:
     # get_oauth_token runs first via close_change meta dependencies

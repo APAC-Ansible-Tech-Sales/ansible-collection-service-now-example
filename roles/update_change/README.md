@@ -8,7 +8,7 @@
 Role belongs to adoption_architects/service_now
 Namespace - adoption_architects
 Collection - service_now
-Version - 1.0.3
+Version - 1.0.4
 Repository - https://github.com/APAC-Ansible-Tech-Sales/ansible-collection-service-now-example
 ```
 
@@ -134,7 +134,16 @@ Description: Update a ServiceNow change request work_start or work notes.
     - **Type**: str
     - **Default**: none
   
-    - **Description**: Target path. Use implement to set work_start and move to implement, or review to move to review with update_change_review_note. Or notes to write work notes only.
+    - **Description**: Target path. Must be one of implement, review, or notes. Use implement to set work_start and move to implement, review to move to review with update_change_review_note, or notes to write work notes only.
+  
+      - **Choices**:
+    
+          - implement
+    
+          - review
+    
+          - notes
+    
   
   
   
@@ -350,7 +359,7 @@ Description: Update a ServiceNow change request work_start or work notes.
     chg_model: normal
 
     # --- implement: set work_start and move to implement ---
-    update_type: notes
+    # update_type: implement
     # work_start_time: "2026-12-08 01:00:00"
     # update_change_local_tz: Pacific/Auckland
 
@@ -359,6 +368,7 @@ Description: Update a ServiceNow change request work_start or work notes.
     # update_change_review_note: "Ready for review"
 
     # --- Or notes only (skips implement/review) ---
+    update_type: notes
     work_notes: "Patch job started from AAP. The automation ran successfully."
 
   roles:

@@ -6,7 +6,7 @@
 
 **Name**: service_now
 
-**Version**: 1.0.3
+**Version**: 1.0.4
 
 **Authors**:
 
@@ -285,7 +285,7 @@ Open or reuse a ServiceNow change request from Ansible Automation Platform.
     - **Type**: str
     - **Default**: none
   
-    - **Description**: How the job was started (manual, relaunch, scheduled, etc.). Injected by the user. Relaunch without an existing change number fails.
+    - **Description**: How the job was started (manual, relaunch or scheduled). Injected by the user. Relaunch without an existing change number fails.
   
   
   
@@ -876,7 +876,7 @@ Query a ServiceNow change until it reaches a desired state and is within its cha
 | Var          | Type         | Value       |
 |--------------|--------------|-------------|
 | [hide_logs](https://github.com/APAC-Ansible-Tech-Sales/ansible-collection-service-now-example/blob/main/roles/query_change/defaults/main.yml#L3)   | bool   | `True` |    
-| [query_change_retries](https://github.com/APAC-Ansible-Tech-Sales/ansible-collection-service-now-example/blob/main/roles/query_change/defaults/main.yml#L6)   | int   | `3` |    
+| [query_change_retries](https://github.com/APAC-Ansible-Tech-Sales/ansible-collection-service-now-example/blob/main/roles/query_change/defaults/main.yml#L6)   | int   | `6` |    
 | [query_change_delay](https://github.com/APAC-Ansible-Tech-Sales/ansible-collection-service-now-example/blob/main/roles/query_change/defaults/main.yml#L7)   | int   | `8` |    
 | [query_change_datetime_fmt](https://github.com/APAC-Ansible-Tech-Sales/ansible-collection-service-now-example/blob/main/roles/query_change/defaults/main.yml#L10)   | str   | `%Y-%m-%d %H:%M:%S` |    
 | [query_change_allowed_chg_models](https://github.com/APAC-Ansible-Tech-Sales/ansible-collection-service-now-example/blob/main/roles/query_change/defaults/main.yml#L13)   | list   | `[]` |    
@@ -1010,8 +1010,17 @@ Update a ServiceNow change request work_start or work notes.
     - **Type**: str
     - **Default**: none
   
-    - **Description**: Target path. Use implement to set work_start and move to implement, or review to move to review with update_change_review_note. Or notes to write work notes only.
+    - **Description**: Target path. Must be one of implement, review, or notes. Use implement to set work_start and move to implement, review to move to review with update_change_review_note, or notes to write work notes only.
   
+  
+      - **Choices**:
+    
+          - implement
+    
+          - review
+    
+          - notes
+    
   
   
   
