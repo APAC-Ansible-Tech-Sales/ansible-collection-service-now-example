@@ -101,23 +101,12 @@ Close a ServiceNow change request with a caller-supplied close_code.
   
   
 
-  - **awx_user_first_name**
+  - **awx_user_name**
     - **Required**: True
     - **Type**: str
     - **Default**: none
   
-    - **Description**: First name of the controller user who started the job. Injected by automation controller; unavailable for callback/scheduled jobs The user must exist in ServiceNow as a user with the same first.
-  
-  
-  
-  
-
-  - **awx_user_last_name**
-    - **Required**: True
-    - **Type**: str
-    - **Default**: none
-  
-    - **Description**: Last name of the controller user who started the job. Injected by automation controller; unavailable for callback/scheduled jobs The user must exist in ServiceNow as a user with the same last name.
+    - **Description**: Username of the controller user who started the job. Injected by automation controller; unavailable for callback/scheduled jobs. The user must exist in ServiceNow with the same username.
   
   
   
@@ -302,23 +291,12 @@ Open or reuse a ServiceNow change request from Ansible Automation Platform.
   
   
 
-  - **awx_user_first_name**
+  - **awx_user_name**
     - **Required**: True
     - **Type**: str
     - **Default**: none
   
-    - **Description**: First name of the controller user who started the job. Injected by automation controller; unavailable for callback/scheduled jobs The user must exist in ServiceNow as a user with the same first.
-  
-  
-  
-  
-
-  - **awx_user_last_name**
-    - **Required**: True
-    - **Type**: str
-    - **Default**: none
-  
-    - **Description**: Last name of the controller user who started the job. Injected by automation controller; unavailable for callback/scheduled jobs The user must exist in ServiceNow as a user with the same last name.
+    - **Description**: Username of the controller user who started the job. Injected by automation controller; unavailable for callback/scheduled jobs. The user must exist in ServiceNow with the same username.
   
   
   
@@ -927,7 +905,7 @@ Update a ServiceNow change request work_start or work notes.
 <summary><b>🧩 update_change Argument Specifications in meta/argument_specs</b></summary>
 
 #### Key: main
-**Description**: ['Resolves a change by number and chg_model, then either moves it to implement with work_start, moves it to review with an automated note, or writes custom work notes only.', 'When work_notes is set, the role updates notes and skips implement/review.', 'When update_type is implement, work_start_time defaults to the current time in update_change_local_tz, the change state is set to implement, u_devops_tool_url is set to the AAP workflow URL (or job URL), and a work note records the actor plus AAP job and workflow URLs.', 'If the change is already in implement, implement updates are skipped.', 'When update_type is review, the change is moved to review and update_change_review_note is written as a work note. work_start is not set.', 'When update_type is notes, only work_notes is written.', 'work_start on the record is not overwritten if it is already populated.', 'Fails when the change is Closed or Canceled.', 'Depends on get_oauth_token, which runs first and sets servicenow_access_token from client credentials.', 'Requires CONTROLLER_HOST, awx_job_id, awx_user_first_name, and awx_user_last_name when update_type is implement.']
+**Description**: ['Resolves a change by number and chg_model, then either moves it to implement with work_start, moves it to review with an automated note, or writes custom work notes only.', 'When work_notes is set, the role updates notes and skips implement/review.', 'When update_type is implement, work_start_time defaults to the current time in update_change_local_tz, the change state is set to implement, u_devops_tool_url is set to the AAP workflow URL (or job URL), and a work note records the actor plus AAP job and workflow URLs.', 'If the change is already in implement, implement updates are skipped.', 'When update_type is review, the change is moved to review and update_change_review_note is written as a work note. work_start is not set.', 'When update_type is notes, only work_notes is written.', 'work_start on the record is not overwritten if it is already populated.', 'Fails when the change is Closed or Canceled.', 'Depends on get_oauth_token, which runs first and sets servicenow_access_token from client credentials.', 'Requires CONTROLLER_HOST, awx_job_id, and awx_user_name when update_type is implement.']
 
 
   - **servicenow_instance**
@@ -985,23 +963,12 @@ Update a ServiceNow change request work_start or work notes.
   
   
 
-  - **awx_user_first_name**
+  - **awx_user_name**
     - **Required**: False
     - **Type**: str
     - **Default**: none
   
-    - **Description**: First name of the controller user who started the job. Injected by automation controller. Required when update_type is implement.
-  
-  
-  
-  
-
-  - **awx_user_last_name**
-    - **Required**: False
-    - **Type**: str
-    - **Default**: none
-  
-    - **Description**: Last name of the controller user who started the job. Injected by automation controller. Required when update_type is implement.
+    - **Description**: Username of the controller user who started the job. Injected by automation controller. Required when update_type is implement.
   
   
   

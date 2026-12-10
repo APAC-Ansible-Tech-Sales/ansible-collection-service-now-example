@@ -18,8 +18,7 @@
     # --- AAP job context (normally injected by the controller) ---
     awx_job_id: "69"
     awx_job_launch_type: manual
-    awx_user_first_name: Change
-    awx_user_last_name: Manager
+    awx_user_name: change.manager
 
     # --- Optional schedule overrides (NZ local wall time) ---
     # Leave empty to start "now" (UTC) and end after change_window_minutes.

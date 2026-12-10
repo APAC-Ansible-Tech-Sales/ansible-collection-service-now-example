@@ -9,7 +9,7 @@
   ansible.builtin.set_fact:
     close_change_close_notes: |
       {{ close_notes }}
-      Triggered by: {{ awx_user_first_name }} {{ awx_user_last_name }}
+      Triggered by: {{ awx_user_name }}
       Refer to the following Job URLs for the detailed deployment and post-deployment testing results:
        - Job URL: {{ job_run_url }}
        - Workflow Job URL: {{ workflow_job_run_url }}

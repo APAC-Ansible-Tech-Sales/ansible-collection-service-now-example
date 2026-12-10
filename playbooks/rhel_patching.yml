@@ -8,3 +8,6 @@
     - name: Patching RHEL
       ansible.builtin.debug:
         msg: "Patching RHEL"
+    - name: Debug
+      ansible.builtin.debug:
+        msg: "{{ lookup('ansible.builtin.env', 'CONTROLLER_HOST') }}"

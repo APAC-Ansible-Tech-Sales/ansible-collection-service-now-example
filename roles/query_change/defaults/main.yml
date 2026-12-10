@@ -3,7 +3,7 @@
 hide_logs: true
 
 # Query retry controls for waiting on desired_state.
-query_change_retries: 3
+query_change_retries: 6
 query_change_delay: 8
 
 # ServiceNow date/time string format (UTC on the change record).

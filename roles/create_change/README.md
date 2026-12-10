@@ -86,22 +86,12 @@ Description: Open or reuse a ServiceNow change request from Ansible Automation P
   
   
 
-  - **awx_user_first_name**
+  - **awx_user_name**
     - **Required**: True
     - **Type**: str
     - **Default**: none
   
-    - **Description**: First name of the controller user who started the job. Injected by automation controller; unavailable for callback/scheduled jobs The user must exist in ServiceNow as a user with the same first.
-  
-  
-  
-
-  - **awx_user_last_name**
-    - **Required**: True
-    - **Type**: str
-    - **Default**: none
-  
-    - **Description**: Last name of the controller user who started the job. Injected by automation controller; unavailable for callback/scheduled jobs The user must exist in ServiceNow as a user with the same last name.
+    - **Description**: Username of the controller user who started the job. Injected by automation controller; unavailable for callback/scheduled jobs. The user must exist in ServiceNow with the same username.
   
   
   
@@ -453,7 +443,7 @@ Description: Open or reuse a ServiceNow change request from Ansible Automation P
 | Name | Module | Has Conditions |
 | ---- | ------ | -------------- |
 | Assemble assignee and outage fields | ansible.builtin.set_fact | False |
-| Require a two-part assignee name | ansible.builtin.assert | False |
+| Require a non-empty assignee | ansible.builtin.assert | False |
 | Publish job link stats to the workflow | ansible.builtin.set_stats | False |
 
 #### File: tasks/controller_links.yml
@@ -543,8 +533,7 @@ Description: Open or reuse a ServiceNow change request from Ansible Automation P
     # --- AAP job context (normally injected by the controller) ---
     awx_job_id: "69"
     awx_job_launch_type: manual
-    awx_user_first_name: Change
-    awx_user_last_name: Manager
+    awx_user_name: change.manager
 
     # --- Optional schedule overrides (NZ local wall time) ---
     # Leave empty to start "now" (UTC) and end after change_window_minutes.

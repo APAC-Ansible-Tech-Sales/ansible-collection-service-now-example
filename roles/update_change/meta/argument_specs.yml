@@ -19,8 +19,8 @@ argument_specs:
       - Fails when the change is Closed or Canceled.
       - Depends on get_oauth_token, which runs first and sets servicenow_access_token
         from client credentials.
-      - Requires CONTROLLER_HOST, awx_job_id, awx_user_first_name, and
-        awx_user_last_name when update_type is implement.
+      - Requires CONTROLLER_HOST, awx_job_id, and awx_user_name when
+        update_type is implement.
     options:
       servicenow_instance:
         type: str
@@ -46,17 +46,11 @@ argument_specs:
         description: >-
           Current workflow job ID when launched from a workflow. Injected by
           automation controller. Used to build the preferred workflow deep-link.
-      awx_user_first_name:
+      awx_user_name:
         type: str
         required: false
         description: >-
-          First name of the controller user who started the job.
-          Injected by automation controller. Required when update_type is implement.
-      awx_user_last_name:
-        type: str
-        required: false
-        description: >-
-          Last name of the controller user who started the job.
+          Username of the controller user who started the job.
           Injected by automation controller. Required when update_type is implement.
       change_record:
         type: str
@@ -76,9 +70,14 @@ argument_specs:
       update_type:
         type: str
         required: true
+        choices:
+          - implement
+          - review
+          - notes
         description: >-
-          Target path. Use implement to set work_start and move to implement, or
-          review to move to review with update_change_review_note. Or notes to write work notes only.
+          Target path. Must be one of implement, review, or notes.
+          Use implement to set work_start and move to implement, review to move
+          to review with update_change_review_note, or notes to write work notes only.
       work_start_time:
         type: str
         required: false
